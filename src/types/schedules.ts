@@ -1,0 +1,32 @@
+
+export type ScheduleStatus =
+  | "pending"
+  | "confirmed"
+  | "cancelled"
+  | "completed";
+
+export type MySchedule = {
+  id: string;
+  visibility: "mine";
+  title: string;
+  description?: string;
+  startAt: string;
+  endAt: string;
+  status: ScheduleStatus;
+  service?: string;
+  location?: string;
+};
+
+export type OtherSchedule = {
+  id: string;
+  visibility: "other";
+  startAt: string;
+  endAt: string;
+};
+
+export type Schedule = MySchedule | OtherSchedule;
+
+export type ScheduleFilter =
+  | "all"
+  | "mine"
+  | "availability";
