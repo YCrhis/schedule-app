@@ -10,6 +10,7 @@ import {
   Plus,
 } from "lucide-react";
 import { Schedule } from "@/types/schedules";
+import Link from "next/link";
 
 interface ScheduleCalendarProps {
   schedules: Schedule[];
@@ -131,6 +132,7 @@ function getEventPosition(schedule: Schedule) {
   };
 }
 
+
 function ScheduleEvent({ schedule }: { schedule: Schedule }) {
   const isMine = schedule.visibility === "mine";
 
@@ -138,24 +140,22 @@ function ScheduleEvent({ schedule }: { schedule: Schedule }) {
     ? eventStyles[schedule.status]
     : reservedStyle;
 
-  return (
+  const content = (
     <div
       className={`
         absolute inset-x-1 z-10 overflow-hidden rounded-lg
-        border-l-[3px] border shadow-lg
-        p-2 transition-all duration-200
-        hover:z-20 hover:brightness-105
+        border-l-[3px] border shadow-lg p-2
+        transition-all duration-200
         ${style.card}
+        ${isMine
+          ? "cursor-pointer hover:z-20 hover:-translate-y-0.5 hover:brightness-110"
+          : "cursor-default"
+        }
       `}
       style={{
         ...getEventPosition(schedule),
         minHeight: 25,
       }}
-      title={
-        isMine
-          ? `${schedule.title}: ${formatTime(schedule.startAt)} - ${formatTime(schedule.endAt)}`
-          : `Reserved: ${formatTime(schedule.startAt)} - ${formatTime(schedule.endAt)}`
-      }
     >
       <div className="flex items-center gap-1.5">
         <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${style.dot}`} />
@@ -176,13 +176,27 @@ function ScheduleEvent({ schedule }: { schedule: Schedule }) {
       )}
     </div>
   );
+
+  if (!isMine) {
+    return content;
+  }
+
+  return (
+    <Link
+      href={`/in/appointments/${schedule.id}`}
+      aria-label={`View appointment: ${schedule.title}`}
+      className="absolute inset-0 z-10"
+    >
+      {content}
+    </Link>
+  );
 }
+
 
 export function ScheduleCalendar({
   schedules,
   onNewAppointment,
 }: ScheduleCalendarProps) {
-  // Avoid using the current date during server prerendering.
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
 
   useEffect(() => {
