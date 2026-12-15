@@ -62,3 +62,58 @@ body {
   color: var(--foreground);
   font-family: Arial, sans-serif;
 }
+
+
+
+/* register */
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.register-glow {
+  position: absolute;
+  width: 350px;
+  height: 350px;
+  border-radius: 9999px;
+  filter: blur(100px);
+  opacity: 0.15;
+  animation: float 10s ease-in-out infinite;
+}
+
+.register-glow-one {
+  top: -150px;
+  right: -100px;
+  background: #8b5cf6;
+}
+
+.register-glow-two {
+  bottom: -150px;
+  left: -100px;
+  background: #6366f1;
+  animation-delay: -5s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .register-glow,
+  .animate-\[float_6s_ease-in-out_infinite\],
+  .animate-\[fadeUp_\.7s_ease-out_both\] {
+    animation: none !important;
+  }
+}
