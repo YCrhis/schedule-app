@@ -17,8 +17,14 @@ import {
 
 import UIInput from "@/components/ui/UIInput";
 import UIButton from "@/components/ui/UIButton";
+import { PostCall } from "@/helpers/PostCall";
+import { useUserStore } from "@/providers/UserProvider";
+import { useRouter } from "next/navigation";
 
 export default function LoginForm() {
+  const {login} = useUserStore(state => state);
+  const router = useRouter();
+
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -34,11 +40,12 @@ export default function LoginForm() {
     setLoading(true);
 
     try {
-      // TODO: Connect your login API here.
-      console.log({
-        ...form,
-        rememberMe,
-      });
+      const response = await PostCall({url: "/auth/login", data: form});
+      if(response.success){
+         login(response.data);
+      router.push("/in")
+      }
+     
     } catch (error) {
       console.error("Login error:", error);
     } finally {
