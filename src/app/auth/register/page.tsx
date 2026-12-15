@@ -16,8 +16,13 @@ import {
 
 import UIInput from "@/components/ui/UIInput";
 import UIButton from "@/components/ui/UIButton";
+import { onChangeHandler } from "@/helpers/handlers";
+import { PostCall } from "@/helpers/PostCall";
+import { useRouter } from "next/navigation";
 
 export default function RegisterPage() {
+  const router = useRouter();
+
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -27,18 +32,17 @@ export default function RegisterPage() {
     password: "",
   });
 
-  const handleChange = (field: keyof typeof form, value: string) => {
-    setForm((prev) => ({
-      ...prev,
-      [field]: value,
-    }));
-  };
-
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     try {
       setLoading(true);
+      const response = await PostCall({ url: "/auth/register", data: form });
+      if (response.success) {
+        setLoading(false);
+        router.push("/in")
+      }
+
 
       // TODO: Connect your register API.
       console.log(form);
@@ -212,7 +216,7 @@ export default function RegisterPage() {
                 autoComplete="name"
                 leftIcon={<UserRound size={17} />}
                 value={form.name}
-                onChange={(e) => handleChange("name", e.target.value)}
+                onChange={(e) => onChangeHandler({ e, setState: setForm, state: form })}
                 required
               />
 
@@ -224,7 +228,7 @@ export default function RegisterPage() {
                 autoComplete="email"
                 leftIcon={<Mail size={17} />}
                 value={form.email}
-                onChange={(e) => handleChange("email", e.target.value)}
+                onChange={(e) => onChangeHandler({ e, setState: setForm, state: form })}
                 required
               />
 
@@ -253,9 +257,7 @@ export default function RegisterPage() {
                     </button>
                   }
                   value={form.password}
-                  onChange={(e) =>
-                    handleChange("password", e.target.value)
-                  }
+                  onChange={(e) => onChangeHandler({ e, setState: setForm, state: form })}
                   minLength={8}
                   required
                 />
