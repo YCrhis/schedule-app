@@ -21,6 +21,7 @@ import { PostCall } from "@/helpers/PostCall";
 import { useUserStore } from "@/providers/UserProvider";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import SimpleAppointment from "@/components/atoms/SimpleAppointment";
 
 export default function LoginForm() {
 
@@ -140,33 +141,18 @@ export default function LoginForm() {
               </div>
 
               <div className="space-y-3">
-                <div className="flex items-center gap-3 rounded-xl bg-white/10 p-3">
-                  <div className="h-10 w-1 rounded-full bg-violet-300" />
-                  <div className="flex-1">
-                    <p className="text-sm font-medium">Team meeting</p>
-                    <p className="mt-1 text-xs text-white/60">
-                      <Clock3 size={11} className="mr-1 inline" />
-                      09:00 AM
-                    </p>
-                  </div>
-                  <span className="rounded-full bg-emerald-400/20 px-2 py-1 text-[10px] text-emerald-200">
-                    Confirmed
-                  </span>
-                </div>
+                <SimpleAppointment
+                  title="SkinCare"
+                  startAt="11:00 AM"
+                  status="completed"
+                />
 
-                <div className="flex items-center gap-3 rounded-xl bg-white/10 p-3">
-                  <div className="h-10 w-1 rounded-full bg-indigo-300" />
-                  <div className="flex-1">
-                    <p className="text-sm font-medium">Client appointment</p>
-                    <p className="mt-1 text-xs text-white/60">
-                      <Clock3 size={11} className="mr-1 inline" />
-                      11:30 AM
-                    </p>
-                  </div>
-                  <span className="rounded-full bg-blue-400/20 px-2 py-1 text-[10px] text-blue-200">
-                    Upcoming
-                  </span>
-                </div>
+                 <SimpleAppointment
+                  title="HairCare"
+                  startAt="12:00 AM"
+                  status="completed"
+                />
+                
               </div>
             </div>
 

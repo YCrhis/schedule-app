@@ -27,6 +27,8 @@ import { PostCall } from "@/helpers/PostCall";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { getAppointments } from "@/helpers/listFilters";
+import SimpleAppointment from "@/components/atoms/SimpleAppointment";
+import { formatDate } from "@/helpers/dateFormats";
 
 
 const initialForm: ScheduleForm = {
@@ -45,6 +47,7 @@ export default function NewAppointmentPage() {
 
   const [form, setForm] = useState<ScheduleForm>(initialForm);
   const [loading, setLoading] = useState(false);
+  const [appointments, setAppointments] = useState([]);
   const [error, setError] = useState("");
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -98,14 +101,17 @@ export default function NewAppointmentPage() {
     }
   };
 
-  const loadAppoiments = async() => {
-    const response = await getAppointments({timeStart:form.startAt });
-    console.log(response, ' response')
+  const loadAppoiments = async () => {
+    const response = await getAppointments({ timeStart: form.startAt });
+    setAppointments(response.data)
   }
 
-  useEffect(()=>{
-    loadAppoiments()
-  },[form?.startAt])
+  useEffect(() => {
+    if(form?.startAt !== ""){
+       loadAppoiments();
+    }
+   
+  }, [form?.startAt])
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-gray-50 px-4 py-8 dark:bg-[#0c0a12] sm:px-6 lg:px-8">
@@ -323,17 +329,30 @@ export default function NewAppointmentPage() {
 
             {/* Visibility information */}
             <div className="overflow-hidden rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-50 via-white to-indigo-50 p-5 dark:border-violet-500/20 dark:from-violet-500/10 dark:via-[#17131f] dark:to-indigo-500/10">
-              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-white text-violet-600 shadow-sm dark:bg-white/10 dark:text-violet-400">
-                <Eye size={20} />
+              <div className="flex items-center gap-1">
+                <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-white text-violet-600 shadow-sm dark:bg-white/10 dark:text-violet-400">
+                  <Eye size={20} />
+                </div>
+
+                <h3 className="font-semibold mb-3 text-gray-900 dark:text-white">
+                  Appointments
+                </h3>
               </div>
 
-              <h3 className="font-semibold text-gray-900 dark:text-white">
-                Schedule visibility
-              </h3>
-
-              <div className="mt-5 flex items-center gap-2 border-t border-violet-200/70 pt-4 text-xs text-violet-700 dark:border-white/10 dark:text-violet-300">
+              <div className="mt-1 mb-3 flex items-center gap-2 border-t border-violet-200/70 pt-4 text-xs text-violet-700 dark:border-white/10 dark:text-violet-300">
                 <Info size={15} />
-                You can change visibility before saving.
+                List of appointments of date {form.startAt}:
+              </div>
+
+              <div className="space-y-3">
+                  {appointments.length > 0 && appointments.map((a:any) => (
+                    <SimpleAppointment
+                      title={a.title}
+                      status={a.status}
+                      startAt={formatDate(a.startAt)}
+                      key={a.title}
+                    />
+                  ))}
               </div>
             </div>
 
