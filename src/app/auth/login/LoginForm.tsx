@@ -20,9 +20,12 @@ import UIButton from "@/components/ui/UIButton";
 import { PostCall } from "@/helpers/PostCall";
 import { useUserStore } from "@/providers/UserProvider";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 export default function LoginForm() {
-  const {login} = useUserStore(state => state);
+
+  const year = new Date().getFullYear();
+  const { login } = useUserStore(state => state);
   const router = useRouter();
 
   const [showPassword, setShowPassword] = useState(false);
@@ -40,12 +43,14 @@ export default function LoginForm() {
     setLoading(true);
 
     try {
-      const response = await PostCall({url: "/auth/login", data: form});
-      if(response.success){
-         login(response.data);
-      router.push("/in")
+      const response = await PostCall({ url: "/auth/login", data: form });
+      if (response.success) {
+        login(response.data);
+        router.push("/in")
+      } else {
+        toast.error(response.message);
       }
-     
+
     } catch (error) {
       console.error("Login error:", error);
     } finally {
@@ -182,7 +187,7 @@ export default function LoginForm() {
 
         {/* Footer */}
         <div className="relative z-10 flex items-center justify-between text-xs text-white/50">
-          <span>© {new Date().getFullYear()} Schedly</span>
+          <span>© {year} Schedly</span>
           <span>Make every moment count.</span>
         </div>
       </section>
