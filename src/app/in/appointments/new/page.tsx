@@ -23,6 +23,9 @@ import UIButton from "@/components/ui/UIButton";
 import { onChangeHandler } from "@/helpers/handlers";
 import { statusOptions, visibilityOptions } from "@/constants/data";
 import { ScheduleForm } from "@/types/schedules";
+import { PostCall } from "@/helpers/PostCall";
+import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 
 
 const initialForm: ScheduleForm = {
@@ -37,6 +40,8 @@ const initialForm: ScheduleForm = {
 };
 
 export default function NewAppointmentPage() {
+  const router = useRouter();
+
   const [form, setForm] = useState<ScheduleForm>(initialForm);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -76,8 +81,13 @@ export default function NewAppointmentPage() {
         location: form.location.trim(),
       };
 
-      // TODO: Connect your schedule creation API.
-      console.log("New schedule:", scheduleData);
+      const response = await PostCall({ url: "/appoiment", data: scheduleData });
+      if (response.success) {
+        toast.success(response.message);
+        router.push("/in");
+      } else {
+        toast.error(response.message);
+      }
 
     } catch (err) {
       console.error("Schedule creation error:", err);
@@ -155,20 +165,6 @@ export default function NewAppointmentPage() {
               </div>
 
               <form onSubmit={handleSubmit} className="space-y-7">
-
-                {/* Visibility */}
-                <div className="space-y-4">
-                  <div className="flex items-center gap-2 border-b border-gray-100 pb-3 dark:border-white/[0.07]">
-                    <Eye size={16} className="text-violet-500" />
-                    <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-200">
-                      Visibility
-                    </h3>
-                  </div>
-
-                  <p className="text-xs leading-relaxed text-gray-500 dark:text-gray-400">
-                    Choose whether this schedule represents your own appointment or another person's appointment.
-                  </p>
-                </div>
 
                 {/* Basic information */}
                 <div className="space-y-4">
@@ -256,7 +252,7 @@ export default function NewAppointmentPage() {
                     placeholder="e.g. Office 204"
                     leftIcon={<MapPin size={18} />}
                     value={form.location}
-                   onChange={(e) => onChangeHandler({ e, setState: setForm, state: form })}
+                    onChange={(e) => onChangeHandler({ e, setState: setForm, state: form })}
                   />
                 </div>
 
