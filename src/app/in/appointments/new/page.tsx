@@ -1,7 +1,7 @@
 
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -26,6 +26,7 @@ import { ScheduleForm } from "@/types/schedules";
 import { PostCall } from "@/helpers/PostCall";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
+import { getAppointments } from "@/helpers/listFilters";
 
 
 const initialForm: ScheduleForm = {
@@ -96,6 +97,15 @@ export default function NewAppointmentPage() {
       setLoading(false);
     }
   };
+
+  const loadAppoiments = async() => {
+    const response = await getAppointments({timeStart:form.startAt });
+    console.log(response, ' response')
+  }
+
+  useEffect(()=>{
+    loadAppoiments()
+  },[form?.startAt])
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-gray-50 px-4 py-8 dark:bg-[#0c0a12] sm:px-6 lg:px-8">
