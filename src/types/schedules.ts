@@ -30,3 +30,5 @@ export type ScheduleFilter =
   | "all"
   | "mine"
   | "availability";
+
+export type ScheduleVisibility = "mine" | "other";
