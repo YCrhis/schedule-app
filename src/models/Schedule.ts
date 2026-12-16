@@ -1,9 +1,9 @@
 
-import { ScheduleStatus, ScheduleVisibility } from "@/types/schedules";
+import { ScheduleStatus } from "@/types/schedules";
 import mongoose, { Schema, Model } from "mongoose";
 
 export interface ScheduleI {
-  visibility: ScheduleVisibility;
+  userId: object;
   title?: string;
   description?: string;
   startAt: Date;
@@ -15,10 +15,11 @@ export interface ScheduleI {
 
 const ScheduleSchema = new Schema<ScheduleI>(
   {
-    visibility: {
-      type: String,
-      enum: ["mine", "other"],
+    userId: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
       required: true,
+      index: true,
     },
 
     title: {
@@ -64,16 +65,6 @@ const ScheduleSchema = new Schema<ScheduleI>(
 
 // Conditional validations
 ScheduleSchema.pre("validate", function () {
-  if (this.visibility === "mine") {
-    if (!this.title?.trim()) {
-      this.invalidate("title", "Title is required");
-    }
-
-    if (!this.status) {
-      this.status = "pending";
-    }
-  }
-
   if (
     this.startAt &&
     this.endAt &&

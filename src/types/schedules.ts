@@ -31,4 +31,13 @@ export type ScheduleFilter =
   | "mine"
   | "availability";
 
-export type ScheduleVisibility = "mine" | "other";
+export interface ScheduleForm {
+  title: string;
+  description: string;
+  startAt: string;
+  endAt: string;
+  status: ScheduleStatus;
+  service: string;
+  location: string;
+  userId:string;
+}
