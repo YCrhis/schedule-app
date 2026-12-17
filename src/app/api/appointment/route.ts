@@ -158,6 +158,7 @@ export async function GET(req: NextRequest) {
         }
 
         const appointments = await Schedule.find(query)
+            .select("_id startAt endAt title service status")
             .sort({ startAt: 1 })
             .lean();
 
