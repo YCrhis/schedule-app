@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { X, ExternalLink } from "lucide-react";
 import Link from "next/link";
@@ -100,7 +100,9 @@ export function AppointmentDrawer({
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-5 sm:p-6">
-          <AppointmentDetails />
+          <Suspense fallback="loading">
+            <AppointmentDetails />
+          </Suspense>
         </div>
 
       </aside>
