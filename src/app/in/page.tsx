@@ -16,7 +16,6 @@ import { ScheduleCalendar } from "@/components/organisms/ScheduleCalendar";
 const schedules: Schedule[] = [
   {
     id: "1",
-    visibility: "mine",
     title: "General consultation",
     description: "Initial consultation",
     service: "Consultation",
@@ -26,13 +25,14 @@ const schedules: Schedule[] = [
   },
   {
     id: "2",
-    visibility: "other",
     startAt: "2026-12-14T11:00:00-05:00",
     endAt: "2026-12-14T12:00:00-05:00",
+    title: "General consultation",
+    status: "confirmed",
+    description: "Initial consultation",
   },
   {
     id: "3",
-    visibility: "mine",
     title: "Follow-up appointment",
     description: "Review session",
     service: "Follow-up",
@@ -42,13 +42,14 @@ const schedules: Schedule[] = [
   },
   {
     id: "4",
-    visibility: "other",
     startAt: "2026-12-16T09:00:00-05:00",
     endAt: "2026-12-16T10:30:00-05:00",
+    title: "Team meeting",
+    service: "Meeting",
+    status: "confirmed",
   },
   {
     id: "5",
-    visibility: "mine",
     title: "Personal appointment",
     service: "Consultation",
     startAt: "2026-12-17T11:00:00-05:00",
@@ -57,9 +58,11 @@ const schedules: Schedule[] = [
   },
   {
     id: "6",
-    visibility: "other",
     startAt: "2026-12-18T15:00:00-05:00",
     endAt: "2026-12-18T16:00:00-05:00",
+    title: "General consultation",
+    status: "confirmed",
+    description: "Initial consultation",
   },
 ];
 

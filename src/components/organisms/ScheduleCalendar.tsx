@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { Schedule } from "@/types/schedules";
 import Link from "next/link";
+import { formatTime } from "@/helpers/dateFormats";
 
 interface ScheduleCalendarProps {
   schedules: Schedule[];
@@ -79,14 +80,6 @@ function sameDay(a: Date, b: Date) {
   );
 }
 
-function formatTime(date: string) {
-  return new Intl.DateTimeFormat("en-US", {
-    hour: "numeric",
-    minute: "2-digit",
-    hour12: true,
-  }).format(new Date(date));
-}
-
 function formatWeek(date: Date) {
   return new Intl.DateTimeFormat("en-US", {
     month: "long",
@@ -134,24 +127,12 @@ function getEventPosition(schedule: Schedule) {
 
 
 function ScheduleEvent({ schedule }: { schedule: Schedule }) {
-  const isMine = schedule.visibility === "mine";
 
-  const style = isMine
-    ? eventStyles[schedule.status]
-    : reservedStyle;
+  const style = reservedStyle;
 
   const content = (
     <div
-      className={`
-        absolute inset-x-1 z-10 overflow-hidden rounded-lg
-        border-l-[3px] border shadow-lg p-2
-        transition-all duration-200
-        ${style.card}
-        ${isMine
-          ? "cursor-pointer hover:z-20 hover:-translate-y-0.5 hover:brightness-110"
-          : "cursor-default"
-        }
-      `}
+      className={`${eventStyles[schedule.status]?.card || style.card} absolute inset-x-1 z-10 overflow-hidden rounded-lg border-l-[3px] border shadow-lg p-2 transition-all duration-200 cursor-pointer hover:z-20 hover:-translate-y-0.5 hover:brightness-110`}
       style={{
         ...getEventPosition(schedule),
         minHeight: 25,
@@ -166,20 +147,14 @@ function ScheduleEvent({ schedule }: { schedule: Schedule }) {
       </div>
 
       <p className="mt-1 truncate text-xs font-semibold">
-        {isMine ? schedule.title : "Reserved"}
+        {schedule.title}
       </p>
 
-      {isMine && (
-        <p className={`mt-0.5 truncate text-[10px] ${style.subtitle}`}>
-          {schedule.service || "My appointment"}
-        </p>
-      )}
+      <p className={`mt-0.5 truncate text-[10px] ${eventStyles[schedule.status]?.subtitle || style.subtitle}`}>
+        {schedule.service}
+      </p>
     </div>
   );
-
-  if (!isMine) {
-    return content;
-  }
 
   return (
     <Link
@@ -353,13 +328,10 @@ export function ScheduleCalendar({
                   </p>
 
                   <div
-                    className={`
-                      mx-auto mt-2 flex h-9 w-9 items-center justify-center rounded-full
-                      text-sm font-bold transition
-                      ${
-                        isToday
-                          ? "bg-gradient-to-br from-purple-600 to-indigo-600 text-white shadow-lg shadow-purple-500/30"
-                          : "text-foreground hover:bg-muted"
+                    className={`mx-auto mt-2 flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold transition
+                      ${isToday
+                        ? "bg-gradient-to-br from-purple-600 to-indigo-600 text-white shadow-lg shadow-purple-500/30"
+                        : "text-foreground hover:bg-muted"
                       }
                     `}
                   >
@@ -404,9 +376,8 @@ export function ScheduleCalendar({
               return (
                 <div
                   key={getDayKey(day)}
-                  className={`relative border-r border-border/70 last:border-r-0 ${
-                    isToday ? "bg-purple-500/[0.025]" : ""
-                  }`}
+                  className={`relative border-r border-border/70 last:border-r-0 ${isToday ? "bg-purple-500/[0.025]" : ""
+                    }`}
                   style={{
                     height: HOUR_HEIGHT * hours.length,
                   }}

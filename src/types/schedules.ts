@@ -7,7 +7,6 @@ export type ScheduleStatus =
 
 export type MySchedule = {
   id: string;
-  visibility: "mine";
   title: string;
   description?: string;
   startAt: string;
@@ -19,9 +18,11 @@ export type MySchedule = {
 
 export type OtherSchedule = {
   id: string;
-  visibility: "other";
   startAt: string;
   endAt: string;
+  title: string;
+  service: string;
+  status: ScheduleStatus;
 };
 
 export type Schedule = MySchedule | OtherSchedule;
