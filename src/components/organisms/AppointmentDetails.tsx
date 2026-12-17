@@ -1,33 +1,25 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
 import {
   CalendarDays,
   Clock3,
   MapPin,
-  UserRound,
   BriefcaseBusiness,
   FileText,
   Copy,
   Check,
   ArrowUpRight,
 } from "lucide-react";
+import { toast } from "sonner";
+import { GetCall } from "@/helpers/GetCall";
+import type { MySchedule, ScheduleStatus } from "@/types/schedules";
 
-const appointment = {
-  id: "apt-001",
-  title: "Consulta general",
-  description:
-    "Cita para una consulta general. Se revisarán los síntomas y se realizará una evaluación inicial.",
-  service: "Consulta médica",
-  professional: "Dr. Carlos Mendoza",
-  startAt: "2026-12-15T10:30:00-05:00",
-  endAt: "2026-12-15T11:30:00-05:00",
-  status: "confirmed" as const,
-  location: "Consultorio 204, Clínica Central",
-  notes: "Por favor, llegar 10 minutos antes de la cita.",
-};
-
-const statusConfig = {
+const statusConfig: Record<
+  ScheduleStatus,
+  { label: string; className: string; dot: string }
+> = {
   confirmed: {
     label: "Confirmada",
     className:
@@ -45,6 +37,12 @@ const statusConfig = {
     className:
       "bg-red-50 text-red-700 ring-red-200 dark:bg-red-500/10 dark:text-red-400 dark:ring-red-500/20",
     dot: "bg-red-500",
+  },
+  completed: {
+    label: "Completada",
+    className:
+      "bg-blue-50 text-blue-700 ring-blue-200 dark:bg-blue-500/10 dark:text-blue-400 dark:ring-blue-500/20",
+    dot: "bg-blue-500",
   },
 };
 
@@ -65,8 +63,51 @@ const timeFormatter = new Intl.DateTimeFormat("es-PE", {
 
 export default function AppointmentDetails() {
   const [copied, setCopied] = useState(false);
+  const [result, setResult] = useState<{
+    appointmentId: string;
+    appointment: MySchedule | null;
+    failed: boolean;
+  } | null>(null);
+  const { id: appointmentId } = useParams<{ id: string }>();
 
-  const status = statusConfig[appointment.status];
+  useEffect(() => {
+    let active = true;
+
+    const loadAppointmentDetails = async () => {
+      try {
+        const response = await GetCall({
+          url: `/appointment/${appointmentId}`,
+          auth: true,
+        });
+        if (active) {
+          setResult({
+            appointmentId,
+            appointment: response.data,
+            failed: false,
+          });
+        }
+      } catch {
+        if (active) {
+          toast.error(
+            "Failed to load appointment details. Please try again later."
+          );
+          setResult({ appointmentId, appointment: null, failed: true });
+        }
+      }
+    };
+
+    if (appointmentId) {
+      loadAppointmentDetails();
+    }
+
+    return () => {
+      active = false;
+    };
+  }, [appointmentId]);
+
+  const currentResult =
+    result?.appointmentId === appointmentId ? result : null;
+  const appointment = currentResult?.appointment ?? null;
 
   const copyLink = async () => {
     try {
@@ -77,6 +118,20 @@ export default function AppointmentDetails() {
       console.error("Could not copy appointment link");
     }
   };
+
+  if (!appointment) {
+    return (
+      <p className="mx-auto w-full max-w-3xl py-12 text-center text-sm text-gray-500 dark:text-gray-400">
+        {!currentResult
+          ? "Loading appointment details..."
+          : currentResult.failed
+            ? "Could not load appointment details."
+            : "Appointment not found."}
+      </p>
+    );
+  }
+
+  const status = statusConfig[appointment.status];
 
   const details = [
     {
@@ -94,17 +149,12 @@ export default function AppointmentDetails() {
     {
       icon: BriefcaseBusiness,
       label: "Servicio",
-      value: appointment.service,
-    },
-    {
-      icon: UserRound,
-      label: "Profesional",
-      value: appointment.professional,
+      value: appointment.service ?? "No especificado",
     },
     {
       icon: MapPin,
       label: "Ubicación",
-      value: appointment.location,
+      value: appointment.location ?? "No especificada",
     },
   ];
 
@@ -125,7 +175,7 @@ export default function AppointmentDetails() {
                 {appointment.title}
               </h1>
               <p className="mt-2 text-sm text-purple-100">
-                Código: {appointment.id}
+                Código: {appointment._id}
               </p>
             </div>
 
@@ -192,17 +242,8 @@ export default function AppointmentDetails() {
         </div>
 
         <p className="mt-3 text-sm leading-6 text-gray-600 dark:text-gray-300">
-          {appointment.description}
+          {appointment.description ?? "No hay una descripción disponible."}
         </p>
-
-        <div className="mt-5 rounded-xl bg-gray-50 p-4 dark:bg-white/[0.04]">
-          <p className="text-xs font-semibold text-gray-500 dark:text-gray-400">
-            Indicaciones
-          </p>
-          <p className="mt-2 text-sm text-gray-700 dark:text-gray-300">
-            {appointment.notes}
-          </p>
-        </div>
       </section>
 
       {/* Actions */}

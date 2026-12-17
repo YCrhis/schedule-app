@@ -5,8 +5,6 @@ import { useRouter } from "next/navigation";
 import { X, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import AppointmentDetails from "./AppointmentDetails";
-import { toast } from "sonner";
-import { GetCall } from "@/helpers/GetCall";
 
 interface AppointmentDrawerProps {
   appointmentId: string;
@@ -16,6 +14,7 @@ export function AppointmentDrawer({
   appointmentId,
 }: AppointmentDrawerProps) {
   const router = useRouter();
+
   const [visible, setVisible] = useState(false);
 
   const close = () => {
@@ -26,17 +25,7 @@ export function AppointmentDrawer({
     }, 250);
   };
 
-  const loadAppointmentDetails = async () => {
-    try {
-      const response = await GetCall({ url: `/appointment/${appointmentId}`, auth: true });
-      console.log(response)
-    } catch (error) {
-      toast.error("Failed to load appointment details. Please try again later.");
-    }
-  }
-
   useEffect(() => {
-    loadAppointmentDetails();
     const timer = requestAnimationFrame(() => {
       setVisible(true);
     });
@@ -65,8 +54,7 @@ export function AppointmentDrawer({
       <button
         aria-label="Close appointment details"
         onClick={close}
-        className={`absolute inset-0 bg-slate-950/40 backdrop-blur-[3px] transition-opacity duration-300 ${visible ? "opacity-100" : "opacity-0"
-          }`}
+        className={`absolute inset-0 bg-slate-950/40 backdrop-blur-[3px] transition-opacity duration-300 ${visible ? "opacity-100" : "opacity-0"}`}
       />
 
       {/* Drawer */}
@@ -74,11 +62,7 @@ export function AppointmentDrawer({
         role="dialog"
         aria-modal="true"
         aria-label="Appointment details"
-        className={`
-          relative z-10 flex h-full w-full flex-col
-          border-l border-border bg-background shadow-2xl
-          transition-transform duration-300 ease-out
-          sm:max-w-xl
+        className={`relative z-10 flex h-full w-full flex-col border-l border-border bg-background shadow-2xl transition-transform duration-300 ease-out sm:max-w-xl
           ${visible ? "translate-x-0" : "translate-x-full"}
         `}
       >
