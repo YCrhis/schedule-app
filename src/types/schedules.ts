@@ -6,7 +6,7 @@ export type ScheduleStatus =
   | "completed";
 
 export type MySchedule = {
-  id: string;
+  _id: string;
   title: string;
   description?: string;
   startAt: string;
@@ -17,7 +17,7 @@ export type MySchedule = {
 };
 
 export type OtherSchedule = {
-  id: string;
+  _id: string;
   startAt: string;
   endAt: string;
   title: string;

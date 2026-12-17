@@ -10,64 +10,27 @@ import {
 } from "lucide-react";
 import { Schedule } from "@/types/schedules";
 import { ScheduleCalendar } from "@/components/organisms/ScheduleCalendar";
-
-// Temporary demo data.
-// Replace this with your API response.
-const schedules: Schedule[] = [
-  {
-    id: "1",
-    title: "General consultation",
-    description: "Initial consultation",
-    service: "Consultation",
-    startAt: "2026-12-14T10:00:00-05:00",
-    endAt: "2026-12-14T11:00:00-05:00",
-    status: "confirmed",
-  },
-  {
-    id: "2",
-    startAt: "2026-12-14T11:00:00-05:00",
-    endAt: "2026-12-14T12:00:00-05:00",
-    title: "General consultation",
-    status: "confirmed",
-    description: "Initial consultation",
-  },
-  {
-    id: "3",
-    title: "Follow-up appointment",
-    description: "Review session",
-    service: "Follow-up",
-    startAt: "2026-12-15T14:00:00-05:00",
-    endAt: "2026-12-15T15:00:00-05:00",
-    status: "pending",
-  },
-  {
-    id: "4",
-    startAt: "2026-12-16T09:00:00-05:00",
-    endAt: "2026-12-16T10:30:00-05:00",
-    title: "Team meeting",
-    service: "Meeting",
-    status: "confirmed",
-  },
-  {
-    id: "5",
-    title: "Personal appointment",
-    service: "Consultation",
-    startAt: "2026-12-17T11:00:00-05:00",
-    endAt: "2026-12-17T12:00:00-05:00",
-    status: "completed",
-  },
-  {
-    id: "6",
-    startAt: "2026-12-18T15:00:00-05:00",
-    endAt: "2026-12-18T16:00:00-05:00",
-    title: "General consultation",
-    status: "confirmed",
-    description: "Initial consultation",
-  },
-];
+import { toast } from "sonner";
+import { GetCall } from "@/helpers/GetCall";
+import { useEffect, useState } from "react";
 
 export default function DashboardPage() {
   const router = useRouter();
+
+  const [appointments, setAppointments] = useState<Schedule[]>([]);
+
+  const loadAllAppointments = async()=> {
+    try{
+      const response = await GetCall({url: "/appointment"});
+      setAppointments(response.data)
+    }catch(error){
+      toast.error("Failed to load appointments. Please try again later.");
+    }
+  }
+
+  useEffect(()=>{
+    loadAllAppointments();
+  },[])
 
   return (
     <main className="mx-auto max-w-[1600px] space-y-7 px-4 py-6 sm:px-6 lg:px-8">
@@ -142,7 +105,7 @@ export default function DashboardPage() {
         </div>
 
         <ScheduleCalendar
-          schedules={schedules}
+          schedules={appointments}
           onNewAppointment={() => router.push("/appointments/new")}
         />
 

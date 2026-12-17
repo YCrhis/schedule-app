@@ -135,7 +135,7 @@ function ScheduleEvent({ schedule }: { schedule: Schedule }) {
       className={`${eventStyles[schedule.status]?.card || style.card} absolute inset-x-1 z-10 overflow-hidden rounded-lg border-l-[3px] border shadow-lg p-2 transition-all duration-200 cursor-pointer hover:z-20 hover:-translate-y-0.5 hover:brightness-110`}
       style={{
         ...getEventPosition(schedule),
-        minHeight: 25,
+        minHeight: 70,
       }}
     >
       <div className="flex items-center gap-1.5">
@@ -158,7 +158,7 @@ function ScheduleEvent({ schedule }: { schedule: Schedule }) {
 
   return (
     <Link
-      href={`/in/appointments/${schedule.id}`}
+      href={`/in/appointments/${schedule._id}`}
       aria-label={`View appointment: ${schedule.title}`}
       className="absolute inset-0 z-10"
     >
@@ -376,8 +376,7 @@ export function ScheduleCalendar({
               return (
                 <div
                   key={getDayKey(day)}
-                  className={`relative border-r border-border/70 last:border-r-0 ${isToday ? "bg-purple-500/[0.025]" : ""
-                    }`}
+                  className={`relative border-r border-border/70 last:border-r-0 ${isToday ? "bg-purple-500/[0.025]" : ""}`}
                   style={{
                     height: HOUR_HEIGHT * hours.length,
                   }}
@@ -394,7 +393,7 @@ export function ScheduleCalendar({
                   {/* Appointments */}
                   {dayEvents.map((schedule) => (
                     <ScheduleEvent
-                      key={schedule.id}
+                      key={schedule._id}
                       schedule={schedule}
                     />
                   ))}

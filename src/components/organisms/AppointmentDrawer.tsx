@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -29,7 +28,7 @@ export function AppointmentDrawer({
 
   const loadAppointmentDetails = async () => {
     try {
-      const response = await GetCall({ url: `/appointments/${appointmentId}`, auth: true });
+      const response = await GetCall({ url: `/appointment/${appointmentId}`, auth: true });
       console.log(response)
     } catch (error) {
       toast.error("Failed to load appointment details. Please try again later.");
