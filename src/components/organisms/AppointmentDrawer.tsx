@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { X, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import AppointmentDetails from "./AppointmentDetails";
+import { toast } from "sonner";
+import { GetCall } from "@/helpers/GetCall";
 
 interface AppointmentDrawerProps {
   appointmentId: string;
@@ -25,7 +27,17 @@ export function AppointmentDrawer({
     }, 250);
   };
 
+  const loadAppointmentDetails = async () => {
+    try {
+      const response = await GetCall({ url: `/appointments/${appointmentId}`, auth: true });
+      console.log(response)
+    } catch (error) {
+      toast.error("Failed to load appointment details. Please try again later.");
+    }
+  }
+
   useEffect(() => {
+    loadAppointmentDetails();
     const timer = requestAnimationFrame(() => {
       setVisible(true);
     });
@@ -44,6 +56,9 @@ export function AppointmentDrawer({
     };
   }, []);
 
+
+
+
   return (
     <div className="fixed inset-0 z-[100] flex justify-end">
 
@@ -51,9 +66,8 @@ export function AppointmentDrawer({
       <button
         aria-label="Close appointment details"
         onClick={close}
-        className={`absolute inset-0 bg-slate-950/40 backdrop-blur-[3px] transition-opacity duration-300 ${
-          visible ? "opacity-100" : "opacity-0"
-        }`}
+        className={`absolute inset-0 bg-slate-950/40 backdrop-blur-[3px] transition-opacity duration-300 ${visible ? "opacity-100" : "opacity-0"
+          }`}
       />
 
       {/* Drawer */}
