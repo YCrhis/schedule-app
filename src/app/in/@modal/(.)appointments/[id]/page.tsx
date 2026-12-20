@@ -1,4 +1,5 @@
 import { AppointmentDrawer } from "@/components/organisms/AppointmentDrawer";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 type PageProps = {
@@ -11,6 +12,10 @@ async function AppointmentModalContent({
   params,
 }: PageProps) {
   const { id } = await params;
+
+  if (id === "new") {
+    redirect("/in/new-appointment");
+  }
 
   return <AppointmentDrawer appointmentId={id} />;
 }

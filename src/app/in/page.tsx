@@ -106,7 +106,7 @@ export default function DashboardPage() {
 
         <ScheduleCalendar
           schedules={appointments}
-          onNewAppointment={() => router.push("/appointments/new")}
+          onNewAppointment={() => router.push("/in/new-appointment")}
         />
 
       </section>

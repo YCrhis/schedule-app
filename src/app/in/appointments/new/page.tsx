@@ -85,7 +85,7 @@ export default function NewAppointmentPage() {
         location: form.location.trim(),
       };
 
-      const response = await PostCall({ url: "/appoiment", data: scheduleData });
+      const response = await PostCall({ url: "/appointment", data: scheduleData });
       if (response.success) {
         toast.success(response.message);
         router.push("/in");
@@ -124,7 +124,7 @@ export default function NewAppointmentPage() {
 
         {/* Back navigation */}
         <Link
-          href="/dashboard"
+          href="/in"
           className="group mb-8 inline-flex items-center gap-2 text-sm font-medium text-gray-500 transition-colors hover:text-violet-600 dark:text-gray-400 dark:hover:text-violet-400"
         >
           <ArrowLeft

@@ -132,11 +132,7 @@ function ScheduleEvent({ schedule }: { schedule: Schedule }) {
 
   const content = (
     <div
-      className={`${eventStyles[schedule.status]?.card || style.card} absolute inset-x-1 z-10 overflow-hidden rounded-lg border-l-[3px] border shadow-lg p-2 transition-all duration-200 cursor-pointer hover:z-20 hover:-translate-y-0.5 hover:brightness-110`}
-      style={{
-        ...getEventPosition(schedule),
-        minHeight: 70,
-      }}
+      className={`${eventStyles[schedule.status]?.card || style.card} overflow-hidden rounded-lg border-l-[3px] border p-2 shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110`}
     >
       <div className="flex items-center gap-1.5">
         <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${style.dot}`} />
@@ -160,7 +156,11 @@ function ScheduleEvent({ schedule }: { schedule: Schedule }) {
     <Link
       href={`/in/appointments/${schedule._id}`}
       aria-label={`View appointment: ${schedule.title}`}
-      className="absolute inset-0 z-10"
+      className="absolute inset-x-1 z-10 hover:z-20"
+      style={{
+        ...getEventPosition(schedule),
+        minHeight: 70,
+      }}
     >
       {content}
     </Link>
