@@ -30,25 +30,14 @@ function formatTime(date: string) {
 }
 
 export function ScheduleCard({ schedule }: ScheduleCardProps) {
-  const isMine = schedule.visibility === "mine";
-
   return (
     <article
-      className={`
-        relative flex gap-4 rounded-xl border p-4
-        transition-colors
-        ${isMine
-          ? "border-purple-200 bg-purple-50/50 dark:border-purple-900 dark:bg-purple-950/20"
-          : "border-border bg-card"
-        }
-      `}
+      className={`relative flex gap-4 rounded-xl border p-4 transition-colors border-purple-200 bg-purple-50/50 dark:border-purple-900 dark:bg-purple-950/20`}
     >
       {/* Timeline indicator */}
       <div className="flex flex-col items-center">
         <div
-          className={`mt-1 h-3 w-3 rounded-full ${
-            isMine ? "bg-purple-600" : "bg-gray-400"
-          }`}
+          className={`mt-1 h-3 w-3 rounded-full bg-purple-600`}
         />
         <div className="mt-2 h-full w-px bg-border" />
       </div>
@@ -65,54 +54,42 @@ export function ScheduleCard({ schedule }: ScheduleCardProps) {
             </span>
           </div>
 
-          {isMine ? (
-            <span
-              className={`rounded-full px-2.5 py-1 text-xs font-medium ${
-                statusStyles[schedule.status]
+          <span
+            className={`rounded-full px-2.5 py-1 text-xs font-medium ${statusStyles[schedule.status]
               }`}
-            >
-              {statusLabels[schedule.status]}
-            </span>
-          ) : (
-            <span className="rounded-full bg-gray-500/10 px-2.5 py-1 text-xs text-muted-foreground">
-              Reserved
-            </span>
-          )}
+          >
+            {statusLabels[schedule.status]}
+          </span>
+
         </div>
 
-        {/* Personal information */}
-        {isMine ? (
-          <>
-            <div>
-              <h3 className="font-semibold text-foreground">
-                {schedule.title}
-              </h3>
+        <>
+          <div>
+            <h3 className="font-semibold text-foreground">
+              {schedule.title}
+            </h3>
 
-              {schedule.description && (
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {schedule.description}
-                </p>
-              )}
-            </div>
+            {schedule.description && (
+              <p className="mt-1 text-sm text-muted-foreground">
+                {schedule.description}
+              </p>
+            )}
+          </div>
 
-            <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
-              {schedule.service && (
-                <span>{schedule.service}</span>
-              )}
+          <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
+            {schedule.service && (
+              <span>{schedule.service}</span>
+            )}
 
-              {schedule.location && (
-                <span className="flex items-center gap-1">
-                  <MapPin className="h-3.5 w-3.5" />
-                  {schedule.location}
-                </span>
-              )}
-            </div>
-          </>
-        ) : (
-          <p className="text-sm text-muted-foreground">
-            This time slot is reserved.
-          </p>
-        )}
+            {schedule.location && (
+              <span className="flex items-center gap-1">
+                <MapPin className="h-3.5 w-3.5" />
+                {schedule.location}
+              </span>
+            )}
+          </div>
+        </>
+
       </div>
     </article>
   );
