@@ -4,3 +4,7 @@ export interface UserI{
     isActive: boolean;
     _id: string;
 }
+
+export interface UserRoleI{
+    role: "administrator" | "normal"
+}

@@ -6,7 +6,7 @@ import { NextResponse } from "next/server";
 
 export async function POST(req: Request) {
   const body = await req.json();
-  const { email, name, password }: AuthRegisterI = body;
+  const { email, name, password, role }: AuthRegisterI = body;
 
   await connectDB();
 
@@ -28,6 +28,7 @@ export async function POST(req: Request) {
     name: name,
     password: hashedPassword,
     email: validEmail,
+    role
   });
 
   return NextResponse.json(

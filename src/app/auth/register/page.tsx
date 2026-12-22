@@ -30,6 +30,7 @@ export default function RegisterPage() {
     name: "",
     email: "",
     password: "",
+    role: ""
   });
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {

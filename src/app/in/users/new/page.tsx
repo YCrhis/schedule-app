@@ -24,6 +24,7 @@ import UIInput from "@/components/ui/UIInput";
 import UISelect from "@/components/ui/UISelect";
 import { onChangeHandler } from "@/helpers/handlers";
 import { PostCall } from "@/helpers/PostCall";
+import { roleOptions } from "@/constants/data";
 
 type UserRole = "admin" | "user";
 
@@ -49,10 +50,6 @@ export default function UserFormPage() {
 
   const isEditing = false; // Replace with your user ID/edit mode logic.
 
-  const roleOptions = [
-    { label: "Normal user", value: "user" },
-    { label: "Administrator", value: "admin" },
-  ];
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();

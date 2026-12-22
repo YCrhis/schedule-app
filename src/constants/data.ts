@@ -9,3 +9,8 @@ export const statusOptions = [
   { label: "Cancelled", value: "cancelled" },
   { label: "Completed", value: "completed" },
 ];
+
+export const roleOptions = [
+  { label: "Normal user", value: "user" },
+  { label: "Administrator", value: "admin" },
+];
