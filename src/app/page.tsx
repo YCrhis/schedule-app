@@ -1,4 +1,11 @@
 import Image from "next/image";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Schedule App | Organize Your Appointments",
+  description:
+    "Plan appointments and manage your schedule easily. Keep every booking, availability, and time slot organized in one place.",
+};
 
 export default function Home() {
   return (

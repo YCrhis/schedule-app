@@ -1,5 +1,12 @@
 import Header from "@/components/templates/Header";
 import { Suspense } from "react";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Appointments | Schedule App",
+  description:
+    "Create, view, and manage appointments. Organize meeting details, availability, schedules, and statuses in Schedule App.",
+};
 
 export default function UserLayout({
   children,
