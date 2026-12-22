@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Search,
   Plus,
@@ -15,9 +15,10 @@ import {
   UserCog,
 } from "lucide-react";
 import Link from "next/link";
+import { GetCall } from "@/helpers/GetCall";
 
 interface User {
-  id: string;
+  _id: string;
   name: string;
   email: string;
   role: "admin" | "user";
@@ -25,43 +26,9 @@ interface User {
   createdAt: string;
 }
 
-const initialUsers: User[] = [
-  {
-    id: "1",
-    name: "Alex Morgan",
-    email: "alex@example.com",
-    role: "admin",
-    isActive: true,
-    createdAt: "Dec 10, 2026",
-  },
-  {
-    id: "2",
-    name: "Samantha Lee",
-    email: "samantha@example.com",
-    role: "user",
-    isActive: true,
-    createdAt: "Dec 12, 2026",
-  },
-  {
-    id: "3",
-    name: "Daniel Smith",
-    email: "daniel@example.com",
-    role: "user",
-    isActive: true,
-    createdAt: "Dec 14, 2026",
-  },
-  {
-    id: "4",
-    name: "Olivia Brown",
-    email: "olivia@example.com",
-    role: "user",
-    isActive: false,
-    createdAt: "Dec 15, 2026",
-  },
-];
 
 export default function UsersPage() {
-  const [users] = useState<User[]>(initialUsers);
+  const [users, setUsers] = useState<User[]>([]);
   const [search, setSearch] = useState("");
 
   const filteredUsers = useMemo(() => {
@@ -79,6 +46,16 @@ export default function UsersPage() {
 
   const activeUsers = users.filter((user) => user.isActive).length;
   const adminUsers = users.filter((user) => user.role === "admin").length;
+
+  const loadInformation = async() => {
+    const data = await GetCall({url: "/user"});
+    setUsers(data.data)
+  }
+
+
+  useEffect(()=>{
+    loadInformation();
+  },[])
 
   return (
     <main className="relative min-h-full overflow-hidden">
@@ -180,7 +157,7 @@ export default function UsersPage() {
           <div className="divide-y divide-gray-100 dark:divide-white/[0.06]">
             {filteredUsers.length > 0 ? (
               filteredUsers.map((user) => (
-                <UserRow key={user.id} user={user} />
+                <UserRow key={user._id} user={user} />
               ))
             ) : (
               <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
