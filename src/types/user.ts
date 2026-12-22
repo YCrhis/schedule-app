@@ -5,6 +5,12 @@ export interface UserI{
     _id: string;
 }
 
-export interface UserRoleI{
-    role: "administrator" | "normal"
+export enum UserRoleI{
+    administrator = "administrator",
+    normal = "normal"
+}
+
+export enum UserStatusI{
+    ative =  "active",
+    inactive = "inactiwve"
 }

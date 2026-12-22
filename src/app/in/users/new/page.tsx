@@ -24,15 +24,15 @@ import UIInput from "@/components/ui/UIInput";
 import UISelect from "@/components/ui/UISelect";
 import { onChangeHandler } from "@/helpers/handlers";
 import { PostCall } from "@/helpers/PostCall";
-import { roleOptions } from "@/constants/data";
-
-type UserRole = "admin" | "user";
+import { roleOptions, statusUserOptions } from "@/constants/data";
+import { UserRoleI, UserStatusI } from "@/types/user";
 
 interface UserForm {
   name: string;
   email: string;
   password: string;
-  role: UserRole;
+  role: UserRoleI;
+  status: UserStatusI
 }
 
 export default function UserFormPage() {
@@ -45,7 +45,8 @@ export default function UserFormPage() {
     name: "",
     email: "",
     password: "",
-    role: "user",
+    role: UserRoleI.normal,
+    status: UserStatusI.ative
   });
 
   const isEditing = false; // Replace with your user ID/edit mode logic.
@@ -211,12 +212,24 @@ export default function UserFormPage() {
                     className="mt-0.5 shrink-0 text-violet-600 dark:text-violet-400"
                   />
                   <p className="text-xs leading-5 text-violet-700 dark:text-violet-300">
-                    {form.role === "admin"
+                    {form.role === UserRoleI.administrator
                       ? "This user will have administrative permissions, including user management."
                       : "This user will only be able to create and update appointments."}
                   </p>
                 </div>
+
+                 <UISelect
+                  label="User status"
+                  name="role"
+                  options={statusUserOptions}
+                  value={form.role}
+                  onChange={(e) =>
+                    onChangeHandler({ e, setState: setForm, state: form })
+                  }
+                />
               </div>
+
+              
 
               {/* Actions */}
               <div className="flex flex-col-reverse gap-3 border-t border-gray-100 pt-6 dark:border-white/[0.07] sm:flex-row sm:justify-end">

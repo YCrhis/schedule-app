@@ -11,6 +11,11 @@ export const statusOptions = [
 ];
 
 export const roleOptions = [
-  { label: "Normal user", value: "user" },
-  { label: "Administrator", value: "admin" },
+  { label: "Normal user", value: "normal" },
+  { label: "Administrator", value: "administrator" },
 ];
+
+export const statusUserOptions = [
+  { label: "Active", value: "active" },
+  { label: "Inactive", value: "inactive" },
+]
