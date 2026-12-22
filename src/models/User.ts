@@ -26,6 +26,11 @@ const UserSchema = new mongoose.Schema(
     projectName: {
         type: String,
         default: "schedule"
+    },
+    role:{
+      type: String,
+      enum: ["administrator", "normal"],
+      default: "normal"
     }
   },
   {
