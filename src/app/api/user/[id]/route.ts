@@ -2,20 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import mongoose from "mongoose";
 import connectDB from "@/lib/mongodb";
 import User from "@/models/User";
-import { getCurrentUser } from "@/lib/auth/getCurrentUser";
+import { requireAdministrator } from "@/helpers/validUser";
 
 type Params = {
   params: Promise<{ id: string }>;
 };
-
-async function requireAdministrator() {
-  const currentUser = await getCurrentUser();
-  console.log(currentUser);
-  if (!currentUser) return null;
-
-  await connectDB();
-  return User.findById(currentUser.userId).select("role").lean();
-}
 
 export async function GET(_request: NextRequest, { params }: Params) {
   try {

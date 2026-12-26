@@ -3,7 +3,7 @@ import Service from "@/models/Service";
 import { RegisterService } from "@/types/Service";
 import { NextResponse } from "next/server";
 
-export async function Post(req: Request) {
+export async function POST(req: Request) {
     try {
         const body = await req.json();
         const { name, description }: RegisterService = body;
