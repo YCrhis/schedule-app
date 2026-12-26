@@ -7,6 +7,7 @@ import {
   Trash2,
   UserRound,
 } from "lucide-react";
+import { PostCall } from "@/helpers/PostCall";
 
 export interface UserRowData {
   _id: string;
@@ -20,13 +21,13 @@ export interface UserRowData {
 interface UserRowProps {
   user: UserRowData;
   canManage: boolean;
-  onDeleted: () => void;
+  deleteUser: (user: UserRowData) => Promise<void>;
 }
 
 export default function UserRow({
   user,
   canManage,
-  onDeleted,
+  deleteUser,
 }: UserRowProps) {
   const initials = user.name
     .split(" ")
@@ -35,28 +36,14 @@ export default function UserRow({
     .join("")
     .toUpperCase();
 
-  const deleteUser = async () => {
-    const response = await fetch(`/api/user/${user._id}`, {
-      method: "DELETE",
-      credentials: "include",
-    });
-
-    if (response.ok) {
-      onDeleted();
-      toast.success(`${user.name} has been deleted.`);
-      return;
-    }
-
-    const result = await response.json().catch(() => null);
-    toast.error(result?.message ?? "Could not delete the user.");
-  };
+  
 
   const handleDelete = () => {
     toast(`Delete ${user.name}?`, {
       description: "This action cannot be undone.",
       action: {
         label: "Delete",
-        onClick: deleteUser,
+        onClick: ()=> deleteUser(user),
       },
       cancel: {
         label: "Cancel",

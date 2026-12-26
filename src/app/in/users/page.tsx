@@ -14,6 +14,8 @@ import Link from "next/link";
 import { GetCall } from "@/helpers/GetCall";
 import { useUserStore } from "@/providers/UserProvider";
 import UserRow, { UserRowData } from "@/components/molecules/UserRow";
+import { toast } from "sonner";
+import { PostCall } from "@/helpers/PostCall";
 
 
 export default function UsersPage() {
@@ -43,6 +45,16 @@ export default function UsersPage() {
     const data = await GetCall({ url: "/user" });
     setUsers(data.data)
   }
+
+  const deleteUser = async (user: UserRowData) => {
+      const response  = await PostCall({url: `/user/${user._id}`, method: "DELETE"});
+      if (response?.success) {
+        loadInformation();
+        toast.success(`${user.name} has been deleted.`);
+        return;
+      }
+      toast.error(response?.message ?? "Could not delete the user.");
+    };
 
   useEffect(() => {
     loadInformation();
@@ -153,7 +165,7 @@ export default function UsersPage() {
                   key={user._id}
                   user={user}
                   canManage={role === "administrator"}
-                  onDeleted={() => setUsers((current) => current.filter((item) => item._id !== user._id))}
+                  deleteUser={deleteUser}
                 />
               ))
             ) : (

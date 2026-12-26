@@ -10,6 +10,7 @@ type Params = {
 
 async function requireAdministrator() {
   const currentUser = await getCurrentUser();
+  console.log(currentUser);
   if (!currentUser) return null;
 
   await connectDB();
