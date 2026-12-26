@@ -5,7 +5,15 @@ interface EditUserPageProps {
   params: Promise<{ id: string }>;
 }
 
-export default async function EditUserPage({ params }: EditUserPageProps) {
+export default function EditUserPage({ params }: EditUserPageProps) {
+  return (
+    <Suspense fallback="Loading">
+      <EditUserContent params={params} />
+    </Suspense>
+  );
+}
+
+async function EditUserContent({ params }: EditUserPageProps) {
   const { id } = await params;
-  return <Suspense fallback="Loading"><UserForm mode="edit" userId={id} /></Suspense>;
+  return <UserForm mode="edit" userId={id} />;
 }
