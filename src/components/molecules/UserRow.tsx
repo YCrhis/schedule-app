@@ -7,7 +7,6 @@ import {
   Trash2,
   UserRound,
 } from "lucide-react";
-import { PostCall } from "@/helpers/PostCall";
 
 export interface UserRowData {
   _id: string;
@@ -122,7 +121,7 @@ export default function UserRow({
       {canManage && (
         <div className="flex items-center justify-end gap-1">
           <Link
-            href={`/in/users/new?edit=${user._id}`}
+            href={`/in/users/${user._id}/edit`}
             aria-label={`Edit ${user.name}`}
             title="Edit user"
             className="flex h-9 w-9 items-center justify-center rounded-lg text-gray-400 transition hover:bg-violet-50 hover:text-violet-600 dark:hover:bg-violet-500/10 dark:hover:text-violet-400"
