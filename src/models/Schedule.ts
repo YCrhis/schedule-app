@@ -48,8 +48,9 @@ const ScheduleSchema = new Schema<ScheduleI>(
     },
 
     service: {
-      type: String,
-      trim: true,
+      type: Schema.Types.ObjectId,
+      ref: "Service",
+      required: true,
     },
 
     location: {
