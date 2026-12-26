@@ -58,6 +58,7 @@ export async function POST(req: Request) {
           _id: userExist._id,
           name: userExist.name,
           email: userExist.email,
+          role: userExist.role,
         },
       },
       { status: 200 },

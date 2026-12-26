@@ -3,6 +3,7 @@ export interface UserI{
     email: string;
     isActive: boolean;
     _id: string;
+    role: UserRoleI
 }
 
 export enum UserRoleI{

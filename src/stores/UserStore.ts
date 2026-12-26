@@ -1,5 +1,5 @@
 
-import { UserI } from "@/types/user";
+import { UserI, UserRoleI } from "@/types/user";
 import { createStore } from "zustand/vanilla";
 import { persist, createJSONStorage } from "zustand/middleware";
 
@@ -17,6 +17,7 @@ export const defaultInitState: UserI = {
   name: "",
   _id: "",
   isActive: false,
+  role: UserRoleI.normal,
 };
 
 export const createUserStore = (
@@ -33,6 +34,7 @@ export const createUserStore = (
             name: user.name,
             email: user.email,
             isActive: user.isActive,
+            role: user.role,
             _id: user._id,
           }),
 

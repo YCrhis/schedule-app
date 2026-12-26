@@ -16,6 +16,7 @@ import {
   UserRound,
   Settings,
   X,
+  Users,
 } from "lucide-react";
 
 interface HeaderProps {
@@ -27,13 +28,13 @@ interface HeaderProps {
 const navigation = [
   {
     label: "Home",
-    href: "/dashboard",
+    href: "/in",
     icon: Home,
   },
   {
-    label: "My Appointments",
-    href: "/appointments",
-    icon: CalendarDays,
+    label: "Users",
+    href: "/in/users",
+    icon: Users,
   },
   {
     label: "Book Appointment",

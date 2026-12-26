@@ -11,8 +11,6 @@ import {
   UserRound,
   MoreHorizontal,
   CheckCircle2,
-  XCircle,
-  UserCog,
 } from "lucide-react";
 import Link from "next/link";
 import { GetCall } from "@/helpers/GetCall";
@@ -51,7 +49,6 @@ export default function UsersPage() {
     const data = await GetCall({url: "/user"});
     setUsers(data.data)
   }
-
 
   useEffect(()=>{
     loadInformation();
