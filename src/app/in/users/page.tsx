@@ -6,27 +6,21 @@ import {
   Search,
   Plus,
   Users,
-  Mail,
   ShieldCheck,
-  UserRound,
-  MoreHorizontal,
   CheckCircle2,
+  UserRound,
 } from "lucide-react";
 import Link from "next/link";
 import { GetCall } from "@/helpers/GetCall";
-
-interface User {
-  _id: string;
-  name: string;
-  email: string;
-  role: "admin" | "user";
-  isActive: boolean;
-  createdAt: string;
-}
+import { useUserStore } from "@/providers/UserProvider";
+import UserRow, { UserRowData } from "@/components/molecules/UserRow";
 
 
 export default function UsersPage() {
-  const [users, setUsers] = useState<User[]>([]);
+
+  const { role } = useUserStore(state => state)
+
+  const [users, setUsers] = useState<UserRowData[]>([]);
   const [search, setSearch] = useState("");
 
   const filteredUsers = useMemo(() => {
@@ -43,16 +37,16 @@ export default function UsersPage() {
   }, [users, search]);
 
   const activeUsers = users.filter((user) => user.isActive).length;
-  const adminUsers = users.filter((user) => user.role === "admin").length;
+  const adminUsers = users.filter((user) => user.role === "administrator").length;
 
-  const loadInformation = async() => {
-    const data = await GetCall({url: "/user"});
+  const loadInformation = async () => {
+    const data = await GetCall({ url: "/user" });
     setUsers(data.data)
   }
 
-  useEffect(()=>{
+  useEffect(() => {
     loadInformation();
-  },[])
+  }, [])
 
   return (
     <main className="relative min-h-full overflow-hidden">
@@ -78,14 +72,15 @@ export default function UsersPage() {
             </p>
           </div>
 
-          <Link
+          {role === "administrator" && <Link
             type="button"
             href="/in/users/new"
             className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-violet-600 px-5 text-sm font-semibold text-white shadow-lg shadow-violet-600/20 transition hover:bg-violet-700 hover:shadow-violet-600/30"
           >
             <Plus size={18} />
             Add user
-          </Link>
+          </Link>}
+
         </div>
 
         {/* Summary */}
@@ -143,18 +138,23 @@ export default function UsersPage() {
           </div>
 
           {/* Desktop headings */}
-          <div className="hidden grid-cols-[minmax(200px,1.5fr)_minmax(150px,1fr)_120px_110px_40px] gap-4 border-b border-gray-200/80 bg-gray-50/70 px-6 py-3 text-xs font-semibold uppercase tracking-wider text-gray-400 dark:border-white/10 dark:bg-white/[0.02] sm:grid">
+          <div className={`hidden border-b border-gray-200/80 bg-gray-50/70 px-6 py-3 text-xs font-semibold uppercase tracking-wider text-gray-400 dark:border-white/10 dark:bg-white/[0.02] sm:grid ${role === "administrator" ? "grid-cols-[minmax(200px,1.5fr)_minmax(150px,1fr)_120px_110px_110px] gap-4" : "grid-cols-[minmax(200px,1.5fr)_minmax(150px,1fr)_120px_110px] gap-4"}`}>
             <span>User</span>
             <span>Role</span>
             <span>Status</span>
             <span>Joined</span>
-            <span />
+            {role === "administrator" && <span className="text-right">Actions</span>}
           </div>
 
           <div className="divide-y divide-gray-100 dark:divide-white/[0.06]">
             {filteredUsers.length > 0 ? (
               filteredUsers.map((user) => (
-                <UserRow key={user._id} user={user} />
+                <UserRow
+                  key={user._id}
+                  user={user}
+                  canManage={role === "administrator"}
+                  onDeleted={() => setUsers((current) => current.filter((item) => item._id !== user._id))}
+                />
               ))
             ) : (
               <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
@@ -222,94 +222,4 @@ function SummaryCard({
   );
 }
 
-/* User row */
 
-function UserRow({ user }: { user: User }) {
-  const initials = user.name
-    .split(" ")
-    .map((part) => part[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
-
-  return (
-    <div className="grid grid-cols-1 gap-4 px-5 py-4 transition hover:bg-gray-50/80 dark:hover:bg-white/[0.025] sm:grid-cols-[minmax(200px,1.5fr)_minmax(150px,1fr)_120px_110px_40px] sm:items-center sm:gap-4 sm:px-6">
-      {/* User information */}
-      <div className="flex min-w-0 items-center gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-indigo-600 text-xs font-bold text-white shadow-sm shadow-violet-500/20">
-          {initials}
-        </div>
-
-        <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-gray-900 dark:text-white">
-            {user.name}
-          </p>
-          <div className="mt-1 flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
-            <Mail size={12} />
-            <span className="truncate">{user.email}</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Role */}
-      <div className="flex items-center gap-2 sm:block">
-        <span className="text-xs text-gray-400 sm:hidden">Role:</span>
-        <span
-          className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium ${
-            user.role === "admin"
-              ? "bg-violet-500/10 text-violet-700 dark:text-violet-300"
-              : "bg-gray-100 text-gray-600 dark:bg-white/[0.06] dark:text-gray-300"
-          }`}
-        >
-          {user.role === "admin" ? (
-            <ShieldCheck size={13} />
-          ) : (
-            <UserRound size={13} />
-          )}
-          {user.role === "admin" ? "Administrator" : "User"}
-        </span>
-      </div>
-
-      {/* Status */}
-      <div className="flex items-center gap-2 sm:block">
-        <span className="text-xs text-gray-400 sm:hidden">Status:</span>
-        <span
-          className={`inline-flex items-center gap-1.5 text-xs font-medium ${
-            user.isActive
-              ? "text-emerald-600 dark:text-emerald-400"
-              : "text-gray-400 dark:text-gray-500"
-          }`}
-        >
-          <span
-            className={`h-1.5 w-1.5 rounded-full ${
-              user.isActive ? "bg-emerald-500" : "bg-gray-400"
-            }`}
-          />
-          {user.isActive ? "Active" : "Inactive"}
-        </span>
-      </div>
-
-      {/* Joined */}
-      <div className="flex items-center gap-2 sm:block">
-        <span className="text-xs text-gray-400 sm:hidden">Joined:</span>
-        <span className="text-xs text-gray-500 dark:text-gray-400">
-          {user.createdAt}
-        </span>
-      </div>
-
-      {/* Actions */}
-      <div className="flex justify-end">
-        <button
-          type="button"
-          aria-label={`Actions for ${user.name}`}
-          onClick={() => {
-            // TODO: Open user actions menu.
-          }}
-          className="flex h-9 w-9 items-center justify-center rounded-lg text-gray-400 transition hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-white/10 dark:hover:text-white"
-        >
-          <MoreHorizontal size={19} />
-        </button>
-      </div>
-    </div>
-  );
-}

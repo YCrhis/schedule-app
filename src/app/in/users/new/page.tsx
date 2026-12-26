@@ -1,8 +1,8 @@
 
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowLeft,
   UserRound,
@@ -24,6 +24,7 @@ import UIInput from "@/components/ui/UIInput";
 import UISelect from "@/components/ui/UISelect";
 import { onChangeHandler } from "@/helpers/handlers";
 import { PostCall } from "@/helpers/PostCall";
+import { GetCall } from "@/helpers/GetCall";
 import { roleOptions, statusUserOptions } from "@/constants/data";
 import { UserRoleI, UserStatusI } from "@/types/user";
 
@@ -37,6 +38,9 @@ interface UserForm {
 
 export default function UserFormPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const userId = searchParams.get("edit");
+  const isEditing = Boolean(userId);
 
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -49,8 +53,24 @@ export default function UserFormPage() {
     status: UserStatusI.ative
   });
 
-  const isEditing = false; // Replace with your user ID/edit mode logic.
+  useEffect(() => {
+    if (!userId) return;
 
+    const loadUser = async () => {
+      const response = await GetCall({ url: `/user/${userId}`, auth: true });
+      if (!response.success) return;
+
+      setForm({
+        name: response.data.name ?? "",
+        email: response.data.email ?? "",
+        password: "",
+        role: response.data.role ?? UserRoleI.normal,
+        status: response.data.isActive ? UserStatusI.ative : UserStatusI.inactive,
+      });
+    };
+
+    loadUser();
+  }, [userId]);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -62,12 +82,14 @@ export default function UserFormPage() {
         name: form.name.trim(),
         email: form.email.trim(),
         role: form.role,
+        isActive: form.status === UserStatusI.ative,
         ...(form.password ? { password: form.password } : {}),
       };
 
       const response = await PostCall({
-        url: "/auth/register",
+        url: isEditing ? `/user/${userId}` : "/auth/register",
         data: payload,
+        method: isEditing ? "PUT" : "POST",
       });
 
       if (response.success) {

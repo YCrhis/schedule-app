@@ -13,5 +13,5 @@ export enum UserRoleI{
 
 export enum UserStatusI{
     ative =  "active",
-    inactive = "inactiwve"
+    inactive = "inactive"
 }
