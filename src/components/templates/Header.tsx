@@ -6,7 +6,6 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   CalendarCheck,
   CalendarDays,
-  CalendarPlus,
   ChevronDown,
   Home,
   LogOut,
@@ -37,9 +36,9 @@ const navigation = [
     icon: Users,
   },
   {
-    label: "Book Appointment",
-    href: "/appointments/new",
-    icon: CalendarPlus,
+    label: "Servicios",
+    href: "/in/services",
+    icon: Settings,
   },
 ];
 
