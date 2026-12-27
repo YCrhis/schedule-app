@@ -3,6 +3,7 @@ import mongoose, { Schema, Model } from "mongoose";
 export interface Service {
     name: string;
     description?: string;
+    isActive: boolean;
 }
 
 const ServiceSchema = new Schema<Service>(
@@ -14,8 +15,11 @@ const ServiceSchema = new Schema<Service>(
         },
         description: {
             type: String,
-            required: true,
             trim: true,
+        },
+        isActive: {
+            type: Boolean,
+            default: true,
         }
     },
     {

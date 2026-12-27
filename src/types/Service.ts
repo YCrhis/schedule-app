@@ -1,4 +1,5 @@
 export interface RegisterService {
     name: string;
-    description: string;
+    description?: string;
+    isActive: boolean;
 }

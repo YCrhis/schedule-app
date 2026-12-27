@@ -6,13 +6,14 @@ import { NextResponse } from "next/server";
 export async function POST(req: Request) {
     try {
         const body = await req.json();
-        const { name, description }: RegisterService = body;
+        const { name, description, isActive }: RegisterService = body;
 
         await connectDB();
 
         const newService = await Service.create({
             name,
-            description
+            description,
+            isActive: isActive ?? true
         });
 
         return NextResponse.json({
