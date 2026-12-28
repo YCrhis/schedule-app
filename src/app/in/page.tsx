@@ -4,12 +4,14 @@
 import { useRouter } from "next/navigation";
 import {
   CalendarDays,
+  List,
   Sparkles,
   Clock,
   ArrowUpRight,
 } from "lucide-react";
 import { Schedule } from "@/types/schedules";
 import { ScheduleCalendar } from "@/components/organisms/ScheduleCalendar";
+import { ScheduleList } from "@/components/organisms/ScheduleList";
 import { toast } from "sonner";
 import { GetCall } from "@/helpers/GetCall";
 import { useEffect, useState } from "react";
@@ -18,12 +20,13 @@ export default function DashboardPage() {
   const router = useRouter();
 
   const [appointments, setAppointments] = useState<Schedule[]>([]);
+  const [view, setView] = useState<"calendar" | "list">("calendar");
 
   const loadAllAppointments = async()=> {
     try{
       const response = await GetCall({url: "/appointment"});
       setAppointments(response.data)
-    }catch(error){
+    }catch{
       toast.error("Failed to load appointments. Please try again later.");
     }
   }
@@ -88,26 +91,68 @@ export default function DashboardPage() {
         <div className="flex items-center justify-between gap-3">
           <div>
             <h2 className="text-xl font-bold tracking-tight">
-              Calendar overview
+              Schedule overview
             </h2>
 
             <p className="mt-1 text-sm text-muted-foreground">
-              Your appointments and everyone's availability.
+              View your appointments in a calendar or list.
             </p>
           </div>
 
-          <div className="hidden items-center gap-2 rounded-full border border-border bg-card px-3 py-2 sm:flex">
-            <Clock className="h-3.5 w-3.5 text-purple-500" />
-            <span className="text-xs font-medium text-muted-foreground">
-              Lima · UTC-5
-            </span>
+          <div className="flex flex-wrap items-center justify-end gap-3">
+            <div className="hidden items-center gap-2 rounded-full border border-border bg-card px-3 py-2 sm:flex">
+              <Clock className="h-3.5 w-3.5 text-purple-500" />
+              <span className="text-xs font-medium text-muted-foreground">
+                Lima · UTC-5
+              </span>
+            </div>
+
+            <div
+              className="flex items-center rounded-xl border border-border bg-card p-1"
+              role="group"
+              aria-label="Appointment view"
+            >
+              <button
+                type="button"
+                aria-pressed={view === "calendar"}
+                onClick={() => setView("calendar")}
+                className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition ${
+                  view === "calendar"
+                    ? "bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-sm"
+                    : "text-muted-foreground hover:bg-muted"
+                }`}
+              >
+                <CalendarDays className="h-4 w-4" />
+                <span>Calendar</span>
+              </button>
+              <button
+                type="button"
+                aria-pressed={view === "list"}
+                onClick={() => setView("list")}
+                className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition ${
+                  view === "list"
+                    ? "bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-sm"
+                    : "text-muted-foreground hover:bg-muted"
+                }`}
+              >
+                <List className="h-4 w-4" />
+                <span>List</span>
+              </button>
+            </div>
           </div>
         </div>
 
-        <ScheduleCalendar
-          schedules={appointments}
-          onNewAppointment={() => router.push("/in/new-appointment")}
-        />
+        {view === "calendar" ? (
+          <ScheduleCalendar
+            schedules={appointments}
+            onNewAppointment={() => router.push("/in/new-appointment")}
+          />
+        ) : (
+          <ScheduleList
+            schedules={appointments}
+            onNewAppointment={() => router.push("/in/new-appointment")}
+          />
+        )}
 
       </section>
 
