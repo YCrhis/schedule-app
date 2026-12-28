@@ -74,3 +74,31 @@ export async function PUT(request: NextRequest, { params }: Params) {
     return NextResponse.json({ success: false, message }, { status: 400 });
   }
 }
+
+export async function DELETE(_request: NextRequest, { params }: Params) {
+  try {
+    await connectDB();
+    const { id } = await params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return NextResponse.json(
+        { success: false, message: "Invalid service ID" },
+        { status: 400 },
+      );
+    }
+
+    const service = await Service.findByIdAndDelete(id);
+    if (!service) {
+      return NextResponse.json(
+        { success: false, message: "Service not found" },
+        { status: 404 },
+      );
+    }
+
+    return NextResponse.json({ success: true, message: "Service deleted successfully" });
+  } catch (error) {
+    console.error("DELETE_SERVICE_ERROR:", error);
+    const message = error instanceof Error ? error.message : "Error deleting service";
+    return NextResponse.json({ success: false, message }, { status: 400 });
+  }
+}

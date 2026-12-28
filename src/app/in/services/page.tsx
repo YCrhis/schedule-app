@@ -15,6 +15,8 @@ import { GetCall } from "@/helpers/GetCall";
 import { ServiceRow } from "@/components/molecules/ServiceRow";
 import { SummaryCard } from "../../../components/molecules/SummaryCard";
 import { ServiceEditModal } from "@/components/organisms/ServiceEditModal";
+import { PostCall } from "@/helpers/PostCall";
+import { toast } from "sonner";
 
 
 export default function ServicesPage() {
@@ -42,15 +44,40 @@ export default function ServicesPage() {
     setServices(response.data)
   }
 
-  const handleDelete = (id: string) => {
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this service?"
-    );
+  const deleteService = async (id: string) => {
+    try {
+      const response = await PostCall({
+        url: `/service/${id}`,
+        method: "DELETE",
+      });
 
-    if (!confirmed) return;
+      if (!response?.success) {
+        toast.error(response?.message ?? "Could not delete the service.");
+        return;
+      }
 
-    // TODO: Connect delete API.
-    setServices((prev) => prev.filter((service) => service._id !== id));
+      setServices((currentServices) =>
+        currentServices.filter((service) => service._id !== id)
+      );
+      toast.success("Service deleted.");
+    } catch (error) {
+      console.error("Service delete error:", error);
+      toast.error("Could not delete the service. Please try again.");
+    }
+  };
+
+  const handleDelete = (service: ServiceI) => {
+    toast(`Delete ${service.name}?`, {
+      description: "This action cannot be undone.",
+      action: {
+        label: "Delete",
+        onClick: () => deleteService(service._id),
+      },
+      cancel: {
+        label: "Cancel",
+        onClick: () => toast.dismiss(),
+      },
+    });
   };
 
   useEffect(() => {
@@ -160,7 +187,7 @@ export default function ServicesPage() {
                   key={service._id}
                   service={service}
                   onEdit={() => setEditingService(service)}
-                  onDelete={() => handleDelete(service._id)}
+                  onDelete={() => handleDelete(service)}
                 />
               ))
             ) : (
