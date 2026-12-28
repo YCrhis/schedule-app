@@ -14,6 +14,7 @@ import { ServiceI } from "@/types/Service";
 import { GetCall } from "@/helpers/GetCall";
 import { ServiceRow } from "@/components/molecules/ServiceRow";
 import { SummaryCard } from "../../../components/molecules/SummaryCard";
+import { ServiceEditModal } from "@/components/organisms/ServiceEditModal";
 
 
 export default function ServicesPage() {
@@ -21,6 +22,7 @@ export default function ServicesPage() {
 
   const [services, setServices] = useState<ServiceI[]>([]);
   const [search, setSearch] = useState("");
+  const [editingService, setEditingService] = useState<ServiceI | null>(null);
 
   const filteredServices = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -157,7 +159,7 @@ export default function ServicesPage() {
                 <ServiceRow
                   key={service._id}
                   service={service}
-                  onEdit={() => router.push(`/in/services/${service._id}/edit`)}
+                  onEdit={() => setEditingService(service)}
                   onDelete={() => handleDelete(service._id)}
                 />
               ))
@@ -184,6 +186,21 @@ export default function ServicesPage() {
           </div>
         </section>
       </div>
+      {editingService && (
+        <ServiceEditModal
+          service={editingService}
+          onClose={() => setEditingService(null)}
+          onUpdated={(updatedService) =>
+            setServices((currentServices) =>
+              currentServices.map((currentService) =>
+                currentService._id === updatedService._id
+                  ? updatedService
+                  : currentService
+              )
+            )
+          }
+        />
+      )}
     </main>
   );
 }
