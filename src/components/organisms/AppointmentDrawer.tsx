@@ -44,9 +44,6 @@ export function AppointmentDrawer({
     };
   }, []);
 
-
-
-
   return (
     <div className="fixed inset-0 z-[100] flex justify-end">
 
@@ -66,7 +63,6 @@ export function AppointmentDrawer({
           ${visible ? "translate-x-0" : "translate-x-full"}
         `}
       >
-        {/* Header */}
         <header className="flex shrink-0 items-center justify-between border-b border-border bg-gradient-to-r from-purple-500/[0.06] to-indigo-500/[0.06] px-5 py-4">
           <div>
             <h2 className="font-semibold">

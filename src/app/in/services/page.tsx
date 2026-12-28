@@ -1,36 +1,25 @@
 
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Plus,
   Search,
-  Pencil,
-  Trash2,
   BriefcaseBusiness,
   CheckCircle2,
   XCircle,
-  MoreHorizontal,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { ServiceI } from "@/types/Service";
+import { GetCall } from "@/helpers/GetCall";
+import { ServiceRow } from "@/components/molecules/ServiceRow";
+import { SummaryCard } from "../../../components/molecules/SummaryCard";
 
-interface Service {
-  id: string;
-  name: string;
-  isActive: boolean;
-}
-
-const initialServices: Service[] = [
-  { id: "1", name: "General consultation", isActive: true },
-  { id: "2", name: "Personal appointment", isActive: true },
-  { id: "3", name: "Technical support", isActive: false },
-  { id: "4", name: "Follow-up session", isActive: true },
-];
 
 export default function ServicesPage() {
   const router = useRouter();
 
-  const [services, setServices] = useState<Service[]>(initialServices);
+  const [services, setServices] = useState<ServiceI[]>([]);
   const [search, setSearch] = useState("");
 
   const filteredServices = useMemo(() => {
@@ -46,6 +35,11 @@ export default function ServicesPage() {
   const activeCount = services.filter((service) => service.isActive).length;
   const inactiveCount = services.length - activeCount;
 
+  const loadInformation = async() => {
+    const response = await GetCall({url: "/service"});
+    setServices(response.data)
+  }
+
   const handleDelete = (id: string) => {
     const confirmed = window.confirm(
       "Are you sure you want to delete this service?"
@@ -54,8 +48,12 @@ export default function ServicesPage() {
     if (!confirmed) return;
 
     // TODO: Connect delete API.
-    setServices((prev) => prev.filter((service) => service.id !== id));
+    setServices((prev) => prev.filter((service) => service._id !== id));
   };
+
+  useEffect(() => {
+    loadInformation();
+  }, []);
 
   return (
     <main className="relative min-h-full overflow-hidden bg-[#faf9fc] dark:bg-[#100e15]">
@@ -157,10 +155,10 @@ export default function ServicesPage() {
             {filteredServices.length > 0 ? (
               filteredServices.map((service) => (
                 <ServiceRow
-                  key={service.id}
+                  key={service._id}
                   service={service}
-                  onEdit={() => router.push(`/in/services/${service.id}/edit`)}
-                  onDelete={() => handleDelete(service.id)}
+                  onEdit={() => router.push(`/in/services/${service._id}/edit`)}
+                  onDelete={() => handleDelete(service._id)}
                 />
               ))
             ) : (
@@ -187,113 +185,5 @@ export default function ServicesPage() {
         </section>
       </div>
     </main>
-  );
-}
-
-/* Summary card */
-
-function SummaryCard({
-  label,
-  value,
-  icon,
-  iconClass,
-}: {
-  label: string;
-  value: number;
-  icon: React.ReactNode;
-  iconClass: string;
-}) {
-  return (
-    <div className="rounded-2xl border border-gray-200 bg-white/90 p-5 shadow-sm backdrop-blur-xl transition hover:-translate-y-0.5 hover:shadow-md dark:border-white/10 dark:bg-[#17141c]/90">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
-            {label}
-          </p>
-
-          <p className="mt-2 text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
-            {value}
-          </p>
-        </div>
-
-        <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${iconClass}`}>
-          {icon}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* Service row */
-
-function ServiceRow({
-  service,
-  onEdit,
-  onDelete,
-}: {
-  service: Service;
-  onEdit: () => void;
-  onDelete: () => void;
-}) {
-  return (
-    <div className="flex flex-col gap-4 px-5 py-4 transition hover:bg-gray-50/80 dark:hover:bg-white/[0.025] sm:grid sm:grid-cols-[minmax(0,1fr)_150px_100px] sm:items-center sm:gap-4 sm:px-6">
-
-      {/* Service name */}
-      <div className="flex min-w-0 items-center gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/10 text-violet-600 dark:text-violet-400">
-          <BriefcaseBusiness size={18} />
-        </div>
-
-        <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-gray-900 dark:text-white">
-            {service.name}
-          </p>
-          <p className="mt-1 text-xs text-gray-400">
-            Service
-          </p>
-        </div>
-      </div>
-
-      {/* Status */}
-      <div className="flex items-center gap-2 sm:block">
-        <span className="text-xs text-gray-400 sm:hidden">Status:</span>
-
-        <span
-          className={`inline-flex items-center gap-1.5 text-xs font-medium ${
-            service.isActive
-              ? "text-emerald-600 dark:text-emerald-400"
-              : "text-gray-400 dark:text-gray-500"
-          }`}
-        >
-          <span
-            className={`h-1.5 w-1.5 rounded-full ${
-              service.isActive ? "bg-emerald-500" : "bg-gray-400"
-            }`}
-          />
-          {service.isActive ? "Active" : "Inactive"}
-        </span>
-      </div>
-
-      {/* Actions */}
-      <div className="flex items-center justify-end gap-2">
-        <button
-          type="button"
-          onClick={onEdit}
-          aria-label={`Edit ${service.name}`}
-          className="flex h-9 w-9 items-center justify-center rounded-lg text-gray-400 transition hover:bg-violet-50 hover:text-violet-600 dark:hover:bg-violet-500/10 dark:hover:text-violet-400"
-        >
-          <Pencil size={16} />
-        </button>
-
-        <button
-          type="button"
-          onClick={onDelete}
-          aria-label={`Delete ${service.name}`}
-          className="flex h-9 w-9 items-center justify-center rounded-lg text-gray-400 transition hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/10 dark:hover:text-red-400"
-        >
-          <Trash2 size={16} />
-        </button>
-      </div>
-    </div>
   );
 }
