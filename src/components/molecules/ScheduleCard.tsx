@@ -19,6 +19,11 @@ const statusStyles = {
 };
 
 export function ScheduleCard({ schedule }: ScheduleCardProps) {
+  const serviceLabel =
+    typeof schedule.service === "string"
+      ? schedule.service
+      : schedule.service?.name;
+
   return (
     <Link
       href={`/in/appointments/${schedule._id}`}
@@ -40,7 +45,7 @@ export function ScheduleCard({ schedule }: ScheduleCardProps) {
           {schedule.title}
         </p>
         <p className="mt-1 truncate text-xs text-muted-foreground">
-          {schedule.service ||
+          {serviceLabel ||
             ("location" in schedule ? schedule.location : undefined) ||
             "Appointment"}
         </p>

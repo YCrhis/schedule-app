@@ -14,7 +14,7 @@ import Link from "next/link";
 import { formatTime } from "@/helpers/dateFormats";
 
 interface ScheduleCalendarProps {
-  schedules: Schedule[];
+  schedules?: Schedule[];
   onNewAppointment?: () => void;
 }
 
@@ -101,6 +101,23 @@ function getDayKey(date: Date) {
   return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
 }
 
+function getServiceLabel(schedule: Schedule) {
+  return typeof schedule.service === "string"
+    ? schedule.service
+    : schedule.service?.name ?? "Appointment";
+}
+
+function hasValidScheduleDates(schedule: Schedule) {
+  const start = new Date(schedule.startAt);
+  const end = new Date(schedule.endAt);
+
+  return (
+    !Number.isNaN(start.getTime()) &&
+    !Number.isNaN(end.getTime()) &&
+    end > start
+  );
+}
+
 function getEventPosition(schedule: Schedule) {
   const start = new Date(schedule.startAt);
   const end = new Date(schedule.endAt);
@@ -147,7 +164,7 @@ function ScheduleEvent({ schedule }: { schedule: Schedule }) {
       </p>
 
       <p className={`mt-0.5 truncate text-[10px] ${eventStyles[schedule.status]?.subtitle || style.subtitle}`}>
-        {schedule.service}
+        {getServiceLabel(schedule)}
       </p>
     </div>
   );
@@ -169,7 +186,7 @@ function ScheduleEvent({ schedule }: { schedule: Schedule }) {
 
 
 export function ScheduleCalendar({
-  schedules,
+  schedules = [],
   onNewAppointment,
 }: ScheduleCalendarProps) {
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
@@ -198,7 +215,11 @@ export function ScheduleCalendar({
     return schedules.filter((schedule) => {
       const start = new Date(schedule.startAt);
 
-      return start >= first && start < last;
+      return (
+        hasValidScheduleDates(schedule) &&
+        start >= first &&
+        start < last
+      );
     });
   }, [schedules, weekDays]);
 
@@ -276,13 +297,16 @@ export function ScheduleCalendar({
               Today
             </button>
 
-            <button
-              onClick={onNewAppointment}
-              className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-purple-500/20 transition hover:-translate-y-0.5 hover:shadow-purple-500/30"
-            >
-              <Plus className="h-4 w-4" />
-              New appointment
-            </button>
+            {onNewAppointment && (
+              <button
+                type="button"
+                onClick={onNewAppointment}
+                className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-purple-500/20 transition hover:-translate-y-0.5 hover:shadow-purple-500/30"
+              >
+                <Plus className="h-4 w-4" />
+                New appointment
+              </button>
+            )}
 
           </div>
         </div>

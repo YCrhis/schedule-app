@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import mongoose from "mongoose";
 import Schedule from "@/models/Schedule";
+import connectDB from "@/lib/db/mongodb";
+import { getCurrentUser } from "@/lib/auth/getCurrentUser";
+import type { ScheduleForm } from "@/types/schedules";
 
 type Params = {
   params: Promise<{
@@ -41,6 +44,144 @@ export async function GET(
 
     return NextResponse.json(
       { error: "Internal server error" },
+      { status: 500 }
+    );
+  }
+}
+
+export async function PUT(
+  req: NextRequest,
+  { params }: Params
+) {
+  try {
+    const user = await getCurrentUser();
+    if (!user) {
+      return NextResponse.json(
+        { success: false, message: "Unauthorized" },
+        { status: 401 }
+      );
+    }
+    if (!mongoose.Types.ObjectId.isValid(user.userId)) {
+      return NextResponse.json(
+        { success: false, message: "Unauthorized" },
+        { status: 401 }
+      );
+    }
+
+    const { id } = await params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return NextResponse.json(
+        { success: false, message: "Invalid schedule ID" },
+        { status: 400 }
+      );
+    }
+
+    const payload: unknown = await req.json();
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+      return NextResponse.json(
+        { success: false, message: "Invalid schedule details" },
+        { status: 400 }
+      );
+    }
+
+    const body = payload as Partial<ScheduleForm>;
+    const validStatuses = ["pending", "confirmed", "cancelled", "completed"];
+
+    if (
+      typeof body.title !== "string" ||
+      typeof body.description !== "string" ||
+      typeof body.startAt !== "string" ||
+      typeof body.endAt !== "string" ||
+      typeof body.service !== "string" ||
+      typeof body.location !== "string" ||
+      !validStatuses.includes(body.status ?? "")
+    ) {
+      return NextResponse.json(
+        { success: false, message: "Invalid schedule details" },
+        { status: 400 }
+      );
+    }
+
+    const startDate = new Date(body.startAt);
+    const endDate = new Date(body.endAt);
+    if (
+      Number.isNaN(startDate.getTime()) ||
+      Number.isNaN(endDate.getTime()) ||
+      endDate <= startDate
+    ) {
+      return NextResponse.json(
+        { success: false, message: "Invalid schedule dates" },
+        { status: 400 }
+      );
+    }
+
+    if (!mongoose.Types.ObjectId.isValid(body.service)) {
+      return NextResponse.json(
+        { success: false, message: "A valid service is required" },
+        { status: 400 }
+      );
+    }
+
+    await connectDB();
+
+    const userId = new mongoose.Types.ObjectId(user.userId);
+    const scheduleId = new mongoose.Types.ObjectId(id);
+    const existingSchedule = await Schedule.findOne({
+      _id: scheduleId,
+      userId,
+    }).select("_id");
+
+    if (!existingSchedule) {
+      return NextResponse.json(
+        { success: false, message: "Schedule not found" },
+        { status: 404 }
+      );
+    }
+
+    const overlappingSchedule = await Schedule.findOne({
+      _id: { $ne: scheduleId },
+      startAt: { $lt: endDate },
+      endAt: { $gt: startDate },
+      status: { $in: ["pending", "confirmed"] },
+    });
+
+    if (overlappingSchedule) {
+      return NextResponse.json(
+        { success: false, message: "Sorry, this time slot is already occupied" },
+        { status: 409 }
+      );
+    }
+
+    const schedule = await Schedule.findOneAndUpdate(
+      { _id: scheduleId, userId },
+      {
+        title: body.title.trim(),
+        description: body.description.trim(),
+        startAt: startDate,
+        endAt: endDate,
+        status: body.status,
+        service: body.service,
+        location: body.location.trim(),
+      },
+      { new: true, runValidators: true }
+    ).populate("service", "name");
+
+    if (!schedule) {
+      return NextResponse.json(
+        { success: false, message: "Schedule not found" },
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json({
+      success: true,
+      message: "Appointment updated successfully",
+      data: schedule,
+    });
+  } catch (error) {
+    console.error("PUT_SCHEDULE_ERROR:", error);
+    return NextResponse.json(
+      { success: false, message: "An error occurred while updating the appointment" },
       { status: 500 }
     );
   }

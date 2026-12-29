@@ -25,8 +25,15 @@ export default function DashboardPage() {
   const loadAllAppointments = async()=> {
     try{
       const response = await GetCall({url: "/appointment"});
+
+      if (!response?.success || !Array.isArray(response.data)) {
+        toast.error(response?.message ?? "Failed to load appointments.");
+        return;
+      }
+
       setAppointments(response.data)
-    }catch{
+    }catch(error){
+      console.error("Appointment loading error:", error);
       toast.error("Failed to load appointments. Please try again later.");
     }
   }
