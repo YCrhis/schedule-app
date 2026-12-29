@@ -91,7 +91,7 @@ export default function Header({
     if (onLogout) {
       onLogout();
     } else {
-      router.push("/login");
+      router.push("/");
     }
   };
 

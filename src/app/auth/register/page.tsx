@@ -82,7 +82,7 @@ export default function RegisterPage() {
         <div className="absolute bottom-48 right-24 h-3 w-3 animate-pulse rounded-full bg-indigo-300/80 [animation-delay:1s]" />
 
         {/* Brand */}
-        <Link href="/login" className="relative z-10 flex w-fit items-center gap-3">
+        <Link href="/" className="relative z-10 flex w-fit items-center gap-3">
           <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/20 bg-white/15 shadow-lg backdrop-blur-xl">
             <CalendarDays size={23} />
           </div>
@@ -172,7 +172,7 @@ export default function RegisterPage() {
 
         {/* Mobile brand */}
         <Link
-          href="/login"
+          href="/"
           className="absolute left-6 top-6 flex items-center gap-2 lg:hidden"
         >
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-lg shadow-violet-500/20">
@@ -200,7 +200,7 @@ export default function RegisterPage() {
             </h2>
 
             <p className="mt-3 text-sm leading-6 text-gray-500 dark:text-gray-400">
-              A few details and you're ready to organize your schedule.
+              A few details and you&apos;re ready to organize your schedule.
             </p>
           </div>
 

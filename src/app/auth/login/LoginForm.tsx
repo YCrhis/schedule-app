@@ -5,7 +5,6 @@ import { useState, FormEvent } from "react";
 import Link from "next/link";
 import {
   CalendarDays,
-  Clock3,
   Eye,
   EyeOff,
   LockKeyhole,
@@ -74,7 +73,7 @@ export default function LoginForm() {
         <div className="absolute -bottom-40 -left-20 h-96 w-96 rounded-full border border-white/10" />
 
         {/* Brand */}
-        <Link href="/login" className="relative z-10 flex items-center gap-3">
+        <Link href="/" className="relative z-10 flex items-center gap-3">
           <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/20 bg-white/15 shadow-lg backdrop-blur-md">
             <CalendarDays size={23} />
           </div>
@@ -97,7 +96,7 @@ export default function LoginForm() {
               Welcome back.
               <br />
               <span className="bg-gradient-to-r from-violet-200 via-white to-indigo-200 bg-clip-text text-transparent">
-                Let's get things done.
+                Let&apos;s get things done.
               </span>
             </h1>
 
@@ -188,7 +187,7 @@ export default function LoginForm() {
         <div className="relative z-10 mx-auto w-full max-w-md">
 
           {/* Mobile brand */}
-          <Link href="/login" className="mb-12 flex items-center gap-3 lg:hidden">
+          <Link href="/" className="mb-12 flex items-center gap-3 lg:hidden">
             <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-lg shadow-violet-500/20">
               <CalendarDays size={23} />
             </div>
@@ -318,7 +317,7 @@ export default function LoginForm() {
           <p className="text-center text-sm text-gray-600 dark:text-gray-400">
             Don&apos;t have an account?{" "}
             <Link
-              href="/register"
+              href="/auth/register"
               className="font-semibold text-violet-600 transition-colors hover:text-indigo-600 dark:text-violet-400 dark:hover:text-violet-300"
             >
               Create account
