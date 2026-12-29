@@ -21,7 +21,7 @@ import UISelect from "@/components/ui/UISelect";
 import UITextArea from "@/components/ui/UITextArea";
 import UIButton from "@/components/ui/UIButton";
 import { onChangeHandler } from "@/helpers/handlers";
-import { statusOptions, visibilityOptions } from "@/constants/data";
+import { statusOptions } from "@/constants/data";
 import { ScheduleForm } from "@/types/schedules";
 import { PostCall } from "@/helpers/PostCall";
 import { toast } from "sonner";
@@ -29,6 +29,8 @@ import { useRouter } from "next/navigation";
 import { getAppointments } from "@/helpers/listFilters";
 import SimpleAppointment from "@/components/atoms/SimpleAppointment";
 import { formatDate } from "@/helpers/dateFormats";
+import { GetCall } from "@/helpers/GetCall";
+import { ServiceI } from "@/types/Service";
 
 
 const initialForm: ScheduleForm = {
@@ -49,6 +51,8 @@ export default function NewAppointmentPage() {
   const [loading, setLoading] = useState(false);
   const [appointments, setAppointments] = useState([]);
   const [error, setError] = useState("");
+  const [services, setServices] = useState<{ value: string; label: string }[]>([]);
+
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -102,16 +106,27 @@ export default function NewAppointmentPage() {
   };
 
   const loadAppoiments = async () => {
-    const response = await getAppointments({ timeStart: form.startAt });
-    setAppointments(response.data)
+    const [appointments] = await Promise.all([GetCall({ url: "/service" }), getAppointments({ timeStart: form.startAt })]);
+    setAppointments(appointments.data);
+  }
+
+  const loadServices = async () => {
+    const services = await GetCall({ url: "/service" });
+    const newServices = services.data.map((d: ServiceI) => ({ value: d._id, label: d.name }));
+    setServices(newServices);
+
   }
 
   useEffect(() => {
-    if(form?.startAt !== ""){
-       loadAppoiments();
+    if (form?.startAt !== "") {
+      loadAppoiments();
     }
-   
+
   }, [form?.startAt])
+
+  useEffect(() => {
+    loadServices();
+  }, []);
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-gray-50 px-4 py-8 dark:bg-[#0c0a12] sm:px-6 lg:px-8">
@@ -253,11 +268,10 @@ export default function NewAppointmentPage() {
                     </span>
                   </div>
 
-                  <UIInput
+                  <UISelect
                     label="Service"
                     name="service"
-                    placeholder="e.g. Medical consultation"
-                    leftIcon={<BriefcaseBusiness size={18} />}
+                    options={services}
                     value={form.service}
                     onChange={(e) => onChangeHandler({ e, setState: setForm, state: form })}
                   />
@@ -345,14 +359,14 @@ export default function NewAppointmentPage() {
               </div>
 
               <div className="space-y-3">
-                  {appointments.length > 0 && appointments.map((a:any) => (
-                    <SimpleAppointment
-                      title={a.title}
-                      status={a.status}
-                      startAt={formatDate(a.startAt)}
-                      key={a.title}
-                    />
-                  ))}
+                {appointments.length > 0 && appointments.map((a: any) => (
+                  <SimpleAppointment
+                    title={a.title}
+                    status={a.status}
+                    startAt={formatDate(a.startAt)}
+                    key={a.title}
+                  />
+                ))}
               </div>
             </div>
 
