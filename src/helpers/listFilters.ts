@@ -1,3 +1,5 @@
+import { OtherSchedule } from "@/types/schedules";
+
 type AppointmentFilters = {
     date?: string;
     timeStart?: string;
@@ -6,9 +8,14 @@ type AppointmentFilters = {
     visibility?: string;
 };
 
+type AppointmentResponse = {
+    success: boolean;
+    data: OtherSchedule[];
+};
+
 export async function getAppointments(
     filters?: AppointmentFilters
-) {
+): Promise<AppointmentResponse> {
     const params = new URLSearchParams();
 
     Object.entries(filters ?? {}).forEach(([key, value]) => {
@@ -23,5 +30,6 @@ export async function getAppointments(
         throw new Error("Failed to fetch appointments");
     }
 
-    return response.json();
+    const result: AppointmentResponse = await response.json();
+    return result;
 }

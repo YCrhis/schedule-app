@@ -22,7 +22,7 @@ import UITextArea from "@/components/ui/UITextArea";
 import UIButton from "@/components/ui/UIButton";
 import { onChangeHandler } from "@/helpers/handlers";
 import { statusOptions } from "@/constants/data";
-import { ScheduleForm } from "@/types/schedules";
+import { OtherSchedule, ScheduleForm } from "@/types/schedules";
 import { PostCall } from "@/helpers/PostCall";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
@@ -49,7 +49,7 @@ export default function NewAppointmentPage() {
 
   const [form, setForm] = useState<ScheduleForm>(initialForm);
   const [loading, setLoading] = useState(false);
-  const [appointments, setAppointments] = useState([]);
+  const [appointments, setAppointments] = useState<OtherSchedule[]>([]);
   const [error, setError] = useState("");
   const [services, setServices] = useState<{ value: string; label: string }[]>([]);
 
@@ -105,9 +105,9 @@ export default function NewAppointmentPage() {
     }
   };
 
-  const loadAppoiments = async () => {
-    const [appointments] = await Promise.all([GetCall({ url: "/service" }), getAppointments({ timeStart: form.startAt })]);
-    setAppointments(appointments.data);
+  const loadAppointments = async () => {
+    const response = await getAppointments({ date: form.startAt.slice(0, 10) });
+    setAppointments(response.data);
   }
 
   const loadServices = async () => {
@@ -119,7 +119,7 @@ export default function NewAppointmentPage() {
 
   useEffect(() => {
     if (form?.startAt !== "") {
-      loadAppoiments();
+      loadAppointments();
     }
 
   }, [form?.startAt])
@@ -359,12 +359,12 @@ export default function NewAppointmentPage() {
               </div>
 
               <div className="space-y-3">
-                {appointments.length > 0 && appointments.map((a: any) => (
+                {appointments.map((a) => (
                   <SimpleAppointment
                     title={a.title}
                     status={a.status}
                     startAt={formatDate(a.startAt)}
-                    key={a.title}
+                    key={a._id}
                   />
                 ))}
               </div>
