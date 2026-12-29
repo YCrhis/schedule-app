@@ -12,7 +12,7 @@ export type MySchedule = {
   startAt: string;
   endAt: string;
   status: ScheduleStatus;
-  service?: string;
+  service?: Record<string,string>;
   location?: string;
 };
 

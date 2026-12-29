@@ -22,7 +22,7 @@ export async function GET(
       );
     }
 
-    const schedule = await Schedule.findById(id).lean();
+    const schedule = await Schedule.findById(id).lean().populate("service", "name");
 
     if (!schedule) {
       return NextResponse.json(

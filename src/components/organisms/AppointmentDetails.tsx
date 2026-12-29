@@ -149,7 +149,7 @@ export default function AppointmentDetails() {
     {
       icon: BriefcaseBusiness,
       label: "Servicio",
-      value: appointment.service ?? "No especificado",
+      value: appointment.service?.name ?? "No especificado",
     },
     {
       icon: MapPin,
