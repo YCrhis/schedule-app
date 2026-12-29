@@ -102,13 +102,17 @@ export default function Header({
     .join("")
     .toUpperCase();
 
-  const isActive = (href: string) => {
-    if (href === "/dashboard") {
-      return pathname === href;
-    }
-
-    return pathname === href || pathname.startsWith(`${href}/`);
-  };
+  const activeHref = navigation
+    .filter(
+      ({ href }) => pathname === href || pathname.startsWith(`${href}/`)
+    )
+    .reduce<string | null>(
+      (mostSpecific, { href }) =>
+        !mostSpecific || href.length > mostSpecific.length
+          ? href
+          : mostSpecific,
+      null
+    );
 
   const ThemeButton = () => (
     <button
@@ -203,7 +207,7 @@ export default function Header({
       >
         {/* Logo */}
         <Link
-          href="/dashboard"
+          href="/in"
           className="flex shrink-0 items-center gap-3"
         >
           <div className="flex h-10 w-10 items-center justify-center
@@ -221,12 +225,13 @@ export default function Header({
         <nav className="hidden h-full items-center gap-2 md:flex">
           {navigation.map((item) => {
             const Icon = item.icon;
-            const active = isActive(item.href);
+            const active = activeHref === item.href;
 
             return (
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={active ? "page" : undefined}
                 className={`relative flex h-full items-center gap-2 px-4
                   text-sm font-medium transition-colors
                   ${
@@ -311,12 +316,13 @@ export default function Header({
           <nav className="mx-auto flex max-w-7xl flex-col gap-1">
             {navigation.map((item) => {
               const Icon = item.icon;
-              const active = isActive(item.href);
+              const active = activeHref === item.href;
 
               return (
                 <Link
                   key={item.href}
                   href={item.href}
+                  aria-current={active ? "page" : undefined}
                   className={`flex items-center gap-3 rounded-xl px-4 py-3
                     text-sm font-medium transition-colors
                     ${
