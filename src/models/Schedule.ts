@@ -16,6 +16,7 @@ export interface ScheduleI {
   service?: string;
   location?: string;
   clientName: string;
+  accessPasswordHash?: string;
 }
 
 const ScheduleSchema = new Schema<ScheduleI>(
@@ -66,6 +67,11 @@ const ScheduleSchema = new Schema<ScheduleI>(
     clientName: {
       type: String,
       required: true,
+    },
+
+    accessPasswordHash: {
+      type: String,
+      select: false,
     },
   },
   {

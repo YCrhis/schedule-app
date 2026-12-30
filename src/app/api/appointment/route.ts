@@ -9,6 +9,11 @@ import {
     APPOINTMENT_TIME_ERROR,
     isAppointmentWithinBusinessHours,
 } from "@/helpers/appointmentTime";
+import {
+    GUEST_PASSWORD_ERROR,
+    isValidGuestPassword,
+} from "@/helpers/appointmentAccess";
+import bcrypt from "bcryptjs";
 
 export async function POST(req: NextRequest) {
     try {
@@ -25,7 +30,18 @@ export async function POST(req: NextRequest) {
             status,
             title,
             clientName,
+            accessPassword,
         } = body;
+
+        if (
+            typeof accessPassword !== "string" ||
+            !isValidGuestPassword(accessPassword)
+        ) {
+            return NextResponse.json(
+                { success: false, message: GUEST_PASSWORD_ERROR },
+                { status: 400 }
+            );
+        }
 
         // Required fields validation
         if (!startAt || !endAt || !status) {
@@ -88,6 +104,7 @@ export async function POST(req: NextRequest) {
         // getting user id
 
         const user = await getCurrentUser();
+        const accessPasswordHash = await bcrypt.hash(accessPassword, 12);
 
         const schedule = await Schedule.create({
             description,
@@ -99,13 +116,16 @@ export async function POST(req: NextRequest) {
             title,
             clientName,
             userId: new mongoose.Types.ObjectId(user?.userId),
+            accessPasswordHash,
         });
+        const scheduleData = schedule.toObject();
+        delete scheduleData.accessPasswordHash;
 
         return NextResponse.json(
             {
                 success: true,
                 message: "Schedule created successfully",
-                data: schedule,
+                data: scheduleData,
             },
             { status: 201 }
         );

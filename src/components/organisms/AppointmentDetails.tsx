@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import {
@@ -12,9 +12,11 @@ import {
   Copy,
   Check,
   ArrowUpRight,
+  LockKeyhole,
 } from "lucide-react";
 import { toast } from "sonner";
 import { GetCall } from "@/helpers/GetCall";
+import { PostCall } from "@/helpers/PostCall";
 import type { MySchedule, ScheduleStatus } from "@/types/schedules";
 
 const statusConfig: Record<
@@ -69,6 +71,9 @@ export default function AppointmentDetails() {
     appointment: MySchedule | null;
     failed: boolean;
   } | null>(null);
+  const [passwordRequiredFor, setPasswordRequiredFor] = useState<string | null>(
+    null
+  );
   const { id: appointmentId } = useParams<{ id: string }>();
 
   useEffect(() => {
@@ -80,13 +85,23 @@ export default function AppointmentDetails() {
           url: `/appointment/${appointmentId}`,
           auth: true,
         });
-        if (active) {
-          setResult({
-            appointmentId,
-            appointment: response.data,
-            failed: false,
-          });
+        if (!active) return;
+
+        if (response?.requiresPassword) {
+          setPasswordRequiredFor(appointmentId);
+          return;
         }
+
+        if (!response?.data) {
+          throw new Error("Appointment details are unavailable.");
+        }
+
+        setResult({
+          appointmentId,
+          appointment: response.data,
+          failed: false,
+        });
+        setPasswordRequiredFor(null);
       } catch {
         if (active) {
           toast.error(
@@ -110,6 +125,11 @@ export default function AppointmentDetails() {
     result?.appointmentId === appointmentId ? result : null;
   const appointment = currentResult?.appointment ?? null;
 
+  const handleAccessGranted = (appointment: MySchedule) => {
+    setResult({ appointmentId, appointment, failed: false });
+    setPasswordRequiredFor(null);
+  };
+
   const copyLink = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
@@ -120,6 +140,16 @@ export default function AppointmentDetails() {
     }
   };
 
+  if (passwordRequiredFor === appointmentId) {
+    return (
+      <AppointmentPasswordPrompt
+        key={appointmentId}
+        appointmentId={appointmentId}
+        onAccessGranted={handleAccessGranted}
+      />
+    );
+  }
+
   if (!appointment) {
     return (
       <p className="mx-auto w-full max-w-3xl py-12 text-center text-sm text-gray-500 dark:text-gray-400">
@@ -129,6 +159,98 @@ export default function AppointmentDetails() {
             ? "Could not load appointment details."
             : "Appointment not found."}
       </p>
+    );
+  }
+
+  function AppointmentPasswordPrompt({
+    appointmentId,
+    onAccessGranted,
+  }: {
+    appointmentId: string;
+    onAccessGranted: (appointment: MySchedule) => void;
+  }) {
+    const [accessPassword, setAccessPassword] = useState("");
+    const [passwordError, setPasswordError] = useState("");
+    const [passwordLoading, setPasswordLoading] = useState(false);
+
+    const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+      event.preventDefault();
+      setPasswordLoading(true);
+      setPasswordError("");
+
+      try {
+        const response = await PostCall({
+          url: `/appointment/${appointmentId}`,
+          method: "POST",
+          data: { password: accessPassword },
+        });
+
+        if (!response?.success || !response.data) {
+          setPasswordError(response?.message ?? "Could not verify the password.");
+          return;
+        }
+
+        onAccessGranted(response.data);
+      } catch {
+        setPasswordError("Could not verify the password. Please try again.");
+      } finally {
+        setPasswordLoading(false);
+      }
+    };
+
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm">
+        <section
+          aria-labelledby="appointment-password-title"
+          aria-modal="true"
+          className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-6 shadow-2xl dark:border-white/10 dark:bg-[#17151c]"
+          role="dialog"
+        >
+          <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-violet-100 text-violet-600 dark:bg-violet-500/10 dark:text-violet-400">
+            <LockKeyhole size={22} />
+          </div>
+          <h1
+            className="text-xl font-semibold text-gray-900 dark:text-white"
+            id="appointment-password-title"
+          >
+            Protected appointment
+          </h1>
+          <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
+            Enter the access password to view this appointment&apos;s details.
+          </p>
+
+          <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
+            <label
+              className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+              htmlFor="appointment-access-password"
+            >
+              Password
+            </label>
+            <input
+              autoComplete="current-password"
+              autoFocus
+              className="h-12 w-full rounded-xl border border-gray-300 bg-transparent px-4 text-sm text-gray-900 outline-none focus:border-violet-500 dark:border-white/10 dark:text-white"
+              id="appointment-access-password"
+              onChange={(event) => setAccessPassword(event.target.value)}
+              required
+              type="password"
+              value={accessPassword}
+            />
+            {passwordError && (
+              <p className="text-sm text-red-600 dark:text-red-400" role="alert">
+                {passwordError}
+              </p>
+            )}
+            <button
+              className="inline-flex h-12 w-full items-center justify-center rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-4 text-sm font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+              disabled={passwordLoading}
+              type="submit"
+            >
+              {passwordLoading ? "Verifying..." : "View appointment"}
+            </button>
+          </form>
+        </section>
+      </div>
     );
   }
 

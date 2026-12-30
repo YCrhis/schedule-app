@@ -36,6 +36,10 @@ import {
   APPOINTMENT_TIME_ERROR,
   isAppointmentWithinBusinessHours,
 } from "@/helpers/appointmentTime";
+import {
+  GUEST_PASSWORD_ERROR,
+  isValidGuestPassword,
+} from "@/helpers/appointmentAccess";
 
 type AppointmentFormProps =
   | { mode: "create"; appointmentId?: never }
@@ -50,6 +54,7 @@ type AppointmentData = {
   service?: string | { _id: string };
   location?: string;
   clientName: string;
+  hasAccessPassword?: boolean;
 };
 
 const initialForm: ScheduleForm = {
@@ -61,7 +66,8 @@ const initialForm: ScheduleForm = {
   service: "",
   location: "",
   userId: "",
-  clientName: ""
+  clientName: "",
+  accessPassword: "",
 };
 
 function toLocalDateTime(value: string) {
@@ -84,6 +90,7 @@ export default function AppointmentForm({
   const [services, setServices] = useState<{ value: string; label: string }[]>([]);
   const [appointmentLoading, setAppointmentLoading] = useState(mode === "edit");
   const [appointmentLoadError, setAppointmentLoadError] = useState("");
+  const [hasAccessPassword, setHasAccessPassword] = useState(false);
 
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -113,6 +120,15 @@ export default function AppointmentForm({
       return;
     }
 
+    const accessPassword = form.accessPassword ?? "";
+    if (
+      (mode === "create" || !hasAccessPassword || accessPassword.length > 0) &&
+      !isValidGuestPassword(accessPassword)
+    ) {
+      setError(GUEST_PASSWORD_ERROR);
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -125,6 +141,7 @@ export default function AppointmentForm({
         service: form.service.trim(),
         location: form.location.trim(),
         clientName: form.clientName.trim(),
+        ...(accessPassword ? { accessPassword } : {}),
       };
 
       const response = await PostCall({
@@ -234,7 +251,9 @@ export default function AppointmentForm({
             location: appointment.location ?? "",
             userId: "",
             clientName: appointment.clientName ?? "",
+            accessPassword: "",
           });
+          setHasAccessPassword(Boolean(appointment.hasAccessPassword));
         }
       })
       .catch((loadError: unknown) => {
@@ -389,6 +408,23 @@ export default function AppointmentForm({
                     placeholder="Add more details about this appointment..."
                     rows={4}
                     value={form.description}
+                    onChange={(e) => onChangeHandler({ e, setState: setForm, state: form })}
+                  />
+
+                  <UIInput
+                    label="Guest access password"
+                    name="accessPassword"
+                    type="password"
+                    autoComplete="new-password"
+                    minLength={8}
+                    maxLength={72}
+                    required={mode === "create" || !hasAccessPassword}
+                    helperText={
+                      mode === "edit" && hasAccessPassword
+                        ? "Leave blank to keep the current password, or enter a new one."
+                        : "Guests need this password to view appointment details. Use at least 8 characters."
+                    }
+                    value={form.accessPassword ?? ""}
                     onChange={(e) => onChangeHandler({ e, setState: setForm, state: form })}
                   />
                 </div>

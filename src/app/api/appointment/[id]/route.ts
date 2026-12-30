@@ -8,6 +8,11 @@ import {
   APPOINTMENT_TIME_ERROR,
   isAppointmentWithinBusinessHours,
 } from "@/helpers/appointmentTime";
+import {
+  GUEST_PASSWORD_ERROR,
+  isValidGuestPassword,
+} from "@/helpers/appointmentAccess";
+import bcrypt from "bcryptjs";
 
 type Params = {
   params: Promise<{
@@ -20,6 +25,14 @@ export async function GET(
   { params }: Params
 ) {
   try {
+    const user = await getCurrentUser();
+    if (!user) {
+      return NextResponse.json(
+        { success: false, requiresPassword: true },
+        { status: 401 }
+      );
+    }
+
     const { id } = await params;
 
     if (!mongoose.Types.ObjectId.isValid(id)) {
@@ -29,7 +42,11 @@ export async function GET(
       );
     }
 
-    const schedule = await Schedule.findById(id).lean().populate("service", "name");
+    await connectDB();
+    const schedule = await Schedule.findById(id)
+      .select("+accessPasswordHash")
+      .populate("service", "name")
+      .lean();
 
     if (!schedule) {
       return NextResponse.json(
@@ -38,16 +55,81 @@ export async function GET(
       );
     }
 
-    return NextResponse.json(
-      { data: schedule },
-      { status: 200 }
-    );
+    const { accessPasswordHash, ...appointment } = schedule;
+
+    return NextResponse.json({
+      data: {
+        ...appointment,
+        hasAccessPassword: Boolean(accessPasswordHash),
+      },
+    });
 
   } catch (error) {
     console.error("GET_SCHEDULE_ERROR:", error);
 
     return NextResponse.json(
       { error: "Internal server error" },
+      { status: 500 }
+    );
+  }
+}
+
+export async function POST(
+  req: NextRequest,
+  { params }: Params
+) {
+  try {
+    const { id } = await params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return NextResponse.json(
+        { success: false, message: "Invalid schedule ID" },
+        { status: 400 }
+      );
+    }
+
+    const payload: unknown = await req.json();
+    if (
+      !payload ||
+      typeof payload !== "object" ||
+      Array.isArray(payload) ||
+      !("password" in payload) ||
+      typeof payload.password !== "string" ||
+      payload.password.length === 0 ||
+      Buffer.byteLength(payload.password, "utf8") > 72
+    ) {
+      return NextResponse.json(
+        { success: false, message: "A valid password is required" },
+        { status: 400 }
+      );
+    }
+
+    await connectDB();
+    const schedule = await Schedule.findById(id)
+      .select("+accessPasswordHash")
+      .populate("service", "name");
+
+    if (
+      !schedule?.accessPasswordHash ||
+      !(await bcrypt.compare(payload.password, schedule.accessPasswordHash))
+    ) {
+      return NextResponse.json(
+        { success: false, message: "Incorrect password" },
+        { status: 401 }
+      );
+    }
+
+    const appointment = schedule.toObject();
+    delete appointment.accessPasswordHash;
+
+    return NextResponse.json({
+      success: true,
+      data: appointment,
+    });
+  } catch (error) {
+    console.error("POST_APPOINTMENT_ACCESS_ERROR:", error);
+    return NextResponse.json(
+      { success: false, message: "Could not verify the appointment password" },
       { status: 500 }
     );
   }
@@ -98,10 +180,22 @@ export async function PUT(
       typeof body.endAt !== "string" ||
       typeof body.service !== "string" ||
       typeof body.location !== "string" ||
+      (body.accessPassword !== undefined &&
+        typeof body.accessPassword !== "string") ||
       !validStatuses.includes(body.status ?? "")
     ) {
       return NextResponse.json(
         { success: false, message: "Invalid schedule details" },
+        { status: 400 }
+      );
+    }
+
+    if (
+      body.accessPassword !== undefined &&
+      !isValidGuestPassword(body.accessPassword)
+    ) {
+      return NextResponse.json(
+        { success: false, message: GUEST_PASSWORD_ERROR },
         { status: 400 }
       );
     }
@@ -163,17 +257,22 @@ export async function PUT(
       );
     }
 
+    const update: Record<string, unknown> = {
+      title: body.title.trim(),
+      description: body.description.trim(),
+      startAt: startDate,
+      endAt: endDate,
+      status: body.status,
+      service: body.service,
+      location: body.location.trim(),
+    };
+    if (body.accessPassword) {
+      update.accessPasswordHash = await bcrypt.hash(body.accessPassword, 12);
+    }
+
     const schedule = await Schedule.findOneAndUpdate(
       { _id: scheduleId, userId },
-      {
-        title: body.title.trim(),
-        description: body.description.trim(),
-        startAt: startDate,
-        endAt: endDate,
-        status: body.status,
-        service: body.service,
-        location: body.location.trim(),
-      },
+      update,
       { new: true, runValidators: true }
     ).populate("service", "name");
 

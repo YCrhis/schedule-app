@@ -42,4 +42,5 @@ export interface ScheduleForm {
   location: string;
   userId:string;
   clientName: string;
+  accessPassword?: string;
 }
