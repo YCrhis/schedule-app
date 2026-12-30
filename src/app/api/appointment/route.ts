@@ -5,6 +5,10 @@ import Schedule from "@/models/Schedule";
 import { ScheduleForm } from "@/types/schedules";
 import mongoose from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
+import {
+    APPOINTMENT_TIME_ERROR,
+    isAppointmentWithinBusinessHours,
+} from "@/helpers/appointmentTime";
 
 export async function POST(req: NextRequest) {
     try {
@@ -47,6 +51,16 @@ export async function POST(req: NextRequest) {
                 {
                     success: false,
                     message: "Invalid schedule dates",
+                },
+                { status: 400 }
+            );
+        }
+
+        if (!isAppointmentWithinBusinessHours(startDate, endDate)) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    message: APPOINTMENT_TIME_ERROR,
                 },
                 { status: 400 }
             );
@@ -161,6 +175,7 @@ export async function GET(req: NextRequest) {
 
         const appointments = await Schedule.find(query)
             .select("_id startAt endAt title service status")
+            .populate("service", "name")
             .sort({ startAt: 1 })
             .lean();
 

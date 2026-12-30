@@ -1,6 +1,10 @@
 
 import { ScheduleStatus } from "@/types/schedules";
 import mongoose, { Schema, Model } from "mongoose";
+import {
+  APPOINTMENT_TIME_ERROR,
+  isAppointmentWithinBusinessHours,
+} from "@/helpers/appointmentTime";
 
 export interface ScheduleI {
   userId: object;
@@ -72,6 +76,14 @@ const ScheduleSchema = new Schema<ScheduleI>(
 
 
 ScheduleSchema.pre("validate", function () {
+  if (
+    this.startAt &&
+    this.endAt &&
+    !isAppointmentWithinBusinessHours(this.startAt, this.endAt)
+  ) {
+    this.invalidate("startAt", APPOINTMENT_TIME_ERROR);
+  }
+
   if (
     this.startAt &&
     this.endAt &&

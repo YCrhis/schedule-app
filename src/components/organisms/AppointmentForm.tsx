@@ -32,6 +32,10 @@ import SimpleAppointment from "@/components/atoms/SimpleAppointment";
 import { formatDate } from "@/helpers/dateFormats";
 import { GetCall } from "@/helpers/GetCall";
 import { ServiceI } from "@/types/Service";
+import {
+  APPOINTMENT_TIME_ERROR,
+  isAppointmentWithinBusinessHours,
+} from "@/helpers/appointmentTime";
 
 type AppointmentFormProps =
   | { mode: "create"; appointmentId?: never }
@@ -104,6 +108,11 @@ export default function AppointmentForm({
       return;
     }
 
+    if (!isAppointmentWithinBusinessHours(startDate, endDate)) {
+      setError(APPOINTMENT_TIME_ERROR);
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -125,9 +134,7 @@ export default function AppointmentForm({
       });
       if (response?.success) {
         toast.success(response.message);
-        router.push(
-          mode === "edit" ? `/in/appointments/${appointmentId}` : "/in"
-        );
+        router.push("/in");
       } else {
         const message = response?.message ?? "Could not save the appointment.";
         toast.error(message);

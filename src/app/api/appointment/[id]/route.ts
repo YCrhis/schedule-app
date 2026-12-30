@@ -4,6 +4,10 @@ import Schedule from "@/models/Schedule";
 import connectDB from "@/lib/db/mongodb";
 import { getCurrentUser } from "@/lib/auth/getCurrentUser";
 import type { ScheduleForm } from "@/types/schedules";
+import {
+  APPOINTMENT_TIME_ERROR,
+  isAppointmentWithinBusinessHours,
+} from "@/helpers/appointmentTime";
 
 type Params = {
   params: Promise<{
@@ -111,6 +115,13 @@ export async function PUT(
     ) {
       return NextResponse.json(
         { success: false, message: "Invalid schedule dates" },
+        { status: 400 }
+      );
+    }
+
+    if (!isAppointmentWithinBusinessHours(startDate, endDate)) {
+      return NextResponse.json(
+        { success: false, message: APPOINTMENT_TIME_ERROR },
         { status: 400 }
       );
     }
