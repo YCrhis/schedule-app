@@ -20,6 +20,7 @@ export async function POST(req: NextRequest) {
             startAt,
             status,
             title,
+            clientName,
         } = body;
 
         // Required fields validation
@@ -82,6 +83,7 @@ export async function POST(req: NextRequest) {
             startAt: startDate,
             status,
             title,
+            clientName,
             userId: new mongoose.Types.ObjectId(user?.userId),
         });
 

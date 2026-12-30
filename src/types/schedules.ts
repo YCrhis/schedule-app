@@ -41,4 +41,5 @@ export interface ScheduleForm {
   service: string;
   location: string;
   userId:string;
+  clientName: string;
 }

@@ -14,6 +14,7 @@ import {
   BriefcaseBusiness,
   Eye,
   Info,
+  User2Icon,
 } from "lucide-react";
 
 import UIInput from "@/components/ui/UIInput";
@@ -44,6 +45,7 @@ type AppointmentData = {
   status: ScheduleForm["status"];
   service?: string | { _id: string };
   location?: string;
+  clientName: string;
 };
 
 const initialForm: ScheduleForm = {
@@ -55,6 +57,7 @@ const initialForm: ScheduleForm = {
   service: "",
   location: "",
   userId: "",
+  clientName: ""
 };
 
 function toLocalDateTime(value: string) {
@@ -112,6 +115,7 @@ export default function AppointmentForm({
         status: form.status,
         service: form.service.trim(),
         location: form.location.trim(),
+        clientName: form.clientName.trim(),
       };
 
       const response = await PostCall({
@@ -221,6 +225,7 @@ export default function AppointmentForm({
             service,
             location: appointment.location ?? "",
             userId: "",
+            clientName: appointment.clientName ?? "",
           });
         }
       })
@@ -351,6 +356,15 @@ export default function AppointmentForm({
                       Basic information
                     </h3>
                   </div>
+
+                  <UIInput
+                    label="Client's name"
+                    name="clientName"
+                    placeholder="Enter client's name"
+                    leftIcon={<User2Icon size={18} />}
+                    value={form.clientName}
+                    onChange={(e) => onChangeHandler({ e, setState: setForm, state: form })}
+                  />
 
                   <UIInput
                     label="Title"

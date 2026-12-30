@@ -11,6 +11,7 @@ export interface ScheduleI {
   status?: ScheduleStatus;
   service?: string;
   location?: string;
+  clientName: string;
 }
 
 const ScheduleSchema = new Schema<ScheduleI>(
@@ -57,6 +58,11 @@ const ScheduleSchema = new Schema<ScheduleI>(
       type: String,
       trim: true,
     },
+
+    clientName: {
+      type: String,
+      required: true,
+    },
   },
   {
     timestamps: true,
@@ -64,7 +70,7 @@ const ScheduleSchema = new Schema<ScheduleI>(
   }
 );
 
-// Conditional validations
+
 ScheduleSchema.pre("validate", function () {
   if (
     this.startAt &&
