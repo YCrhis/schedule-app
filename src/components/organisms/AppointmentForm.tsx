@@ -135,6 +135,7 @@ export default function AppointmentForm({
       if (response?.success) {
         toast.success(response.message);
         router.push("/in");
+        setForm(initialForm);
       } else {
         const message = response?.message ?? "Could not save the appointment.";
         toast.error(message);
