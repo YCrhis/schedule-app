@@ -17,6 +17,7 @@ import {
   X,
   Users,
 } from "lucide-react";
+import { useUserStore } from "@/providers/UserProvider";
 
 interface HeaderProps {
   userName?: string;
@@ -54,6 +55,10 @@ export default function Header({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [themeLoaded, setThemeLoaded] = useState(false);
+  const isHydrated = useUserStore((state) => state.isHydrated);
+  const userId = useUserStore((state) => state._id);
+  const logout = useUserStore((state) => state.logout);
+  const isAuthenticated = isHydrated && Boolean(userId);
 
   // Load saved theme
   useEffect(() => {
@@ -87,6 +92,7 @@ export default function Header({
 
   const handleLogout = () => {
     setUserMenuOpen(false);
+    logout();
 
     if (onLogout) {
       onLogout();
@@ -94,6 +100,20 @@ export default function Header({
       router.push("/");
     }
   };
+
+  if (!isAuthenticated) {
+    return (
+      <header className="sticky top-0 z-40 w-full border-b border-border bg-surface/95 backdrop-blur-md">
+        <div className="mx-auto flex h-[76px] max-w-7xl items-center px-4 sm:px-6 lg:px-8">
+          <Link href="/" aria-label="Slotly home">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-white">
+              <CalendarCheck size={25} strokeWidth={2.2} />
+            </div>
+          </Link>
+        </div>
+      </header>
+    );
+  }
 
   const initials = userName
     .split(" ")

@@ -17,6 +17,7 @@ import {
 import { toast } from "sonner";
 import { GetCall } from "@/helpers/GetCall";
 import { PostCall } from "@/helpers/PostCall";
+import { useUserStore } from "@/providers/UserProvider";
 import type { MySchedule, ScheduleStatus } from "@/types/schedules";
 
 const statusConfig: Record<
@@ -66,6 +67,8 @@ const timeFormatter = new Intl.DateTimeFormat("es-PE", {
 
 export default function AppointmentDetails() {
   const [copied, setCopied] = useState(false);
+  const isHydrated = useUserStore((state) => state.isHydrated);
+  const userId = useUserStore((state) => state._id);
   const [result, setResult] = useState<{
     appointmentId: string;
     appointment: MySchedule | null;
@@ -124,6 +127,7 @@ export default function AppointmentDetails() {
   const currentResult =
     result?.appointmentId === appointmentId ? result : null;
   const appointment = currentResult?.appointment ?? null;
+  const isAuthenticated = isHydrated && Boolean(userId);
 
   const handleAccessGranted = (appointment: MySchedule) => {
     setResult({ appointmentId, appointment, failed: false });
@@ -139,6 +143,8 @@ export default function AppointmentDetails() {
       console.error("Could not copy appointment link");
     }
   };
+
+  console.log(appointmentId, ' appointmentId', passwordRequiredFor)
 
   if (passwordRequiredFor === appointmentId) {
     return (
@@ -371,7 +377,7 @@ export default function AppointmentDetails() {
 
       {/* Actions */}
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-        {passwordRequiredFor && <Link
+        {isAuthenticated && <Link
           href={`/in/appointments/${appointment._id}/edit`}
           className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 py-3 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 dark:border-white/10 dark:text-gray-200 dark:hover:bg-white/5"
         >
