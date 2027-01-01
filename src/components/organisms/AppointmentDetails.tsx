@@ -371,12 +371,13 @@ export default function AppointmentDetails() {
 
       {/* Actions */}
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-        <Link
+        {passwordRequiredFor && <Link
           href={`/in/appointments/${appointment._id}/edit`}
           className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 py-3 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 dark:border-white/10 dark:text-gray-200 dark:hover:bg-white/5"
         >
           Edit appointment
-        </Link>
+        </Link>}
+
 
         <button
           onClick={copyLink}
@@ -384,14 +385,6 @@ export default function AppointmentDetails() {
         >
           {copied ? <Check size={17} /> : <Copy size={17} />}
           {copied ? "Enlace copiado" : "Copiar enlace"}
-        </button>
-
-        <button
-          type="button"
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-purple-500/20 transition hover:brightness-110"
-        >
-          Ver calendario
-          <ArrowUpRight size={17} />
         </button>
       </div>
     </div>
