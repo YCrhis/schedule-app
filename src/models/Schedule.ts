@@ -5,6 +5,7 @@ import {
   APPOINTMENT_TIME_ERROR,
   isAppointmentWithinBusinessHours,
 } from "@/helpers/appointmentTime";
+import "./Service";
 
 export interface ScheduleI {
   userId: object;
