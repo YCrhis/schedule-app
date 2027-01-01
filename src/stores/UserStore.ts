@@ -6,6 +6,7 @@ import { persist, createJSONStorage } from "zustand/middleware";
 export type UserActions = {
   login: (user: UserI) => void;
   logout: () => void;
+  markHydrated: () => void;
 };
 
 export type UserStore = UserI & UserActions & {
@@ -45,13 +46,22 @@ export const createUserStore = (
             _id: "",
             isActive: false,
           }),
+
+        markHydrated: () => set({ isHydrated: true }),
       }),
       {
         name: "user-storage",
         storage: createJSONStorage(() => localStorage),
-        onRehydrateStorage: () => (_state, error) => {
+        partialize: ({ _id, name, email, isActive, role }) => ({
+          _id,
+          name,
+          email,
+          isActive,
+          role,
+        }),
+        onRehydrateStorage: () => (state, error) => {
           if (!error) {
-            store.setState({ isHydrated: true });
+            state?.markHydrated();
           }
         },
       }
